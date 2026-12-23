@@ -200,6 +200,17 @@ async fn compare_cohorts(
     baseline.scenario_version_ids.clone_from(&shared);
     candidate.scenario_version_ids.clone_from(&shared);
     let (b, c) = (metrics(connection, &baseline).await?, metrics(connection, &candidate).await?);
+    // Pooled rates mix easy and hard scenarios, so an uneven mix can look like
+    // a difference between the agents.
+    let same_mix = scenarios.iter().all(|s| {
+        s.verified_success.baseline.total * c.evaluated_sessions
+            == s.verified_success.candidate.total * b.evaluated_sessions
+    });
+    if !same_mix {
+        warnings.push(
+            "The sides ran the scenarios in different proportions. Compare them scenario by scenario.".into(),
+        );
+    }
     Ok(ComparisonReport {
         shared_scenarios: shared.len() as i64,
         warnings,

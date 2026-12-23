@@ -1,168 +1,64 @@
-<p align="center">
-  <img src="site/logo.svg" width="56" height="56" alt="OVXA" />
-</p>
+# OVXA Agent Lab
 
-<h1 align="center">OVXA</h1>
+Runs AI agents through business tasks in a real browser, then checks what actually happened in the backend.
 
-<p align="center">
-  <a href="https://github.com/ovxa-ai/ovxa/actions/workflows/ci.yml"><img src="https://github.com/ovxa-ai/ovxa/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License" /></a>
-</p>
+An agent that says "Booked" may have booked twice, paid over the limit, or booked nothing. OVXA does not take its word for it. It gives the agent a synthetic application, records everything the agent does, reads the application's backend itself, and compares.
 
-<p align="center">The UI Intelligence Engine for Generative UI.</p>
+![A session in which the agent reported success, but the backend holds two reservations](docs/images/session.png)
 
-A model proposes an interface. The compiler decides what survives. The north
-star is not whether the UI rendered — it is whether the generated interface
-helped the user finish the task.
+> **Status: early.** The lab runs on your own machine with three deterministic reference agents. No commercial agent or AI model is integrated yet, and there is no hosted version. [PROGRESS.md](PROGRESS.md) lists what is verified and what is only planned.
 
-```tsx
-import { Ovxa, OvxaSearch } from "@ovxa/sdk";
-import "@ovxa/sdk/styles.css";
+## Start
 
-<Ovxa intent="Compare Q2 revenue against Q1" data={revenue} />
-<OvxaSearch data={workspace} />
+You need Docker with Compose 2.24 or newer, and 4 GB of memory for containers. No cloud account and no AI key.
+
+```sh
+make setup   # creates .env with random secrets
+make dev     # builds and starts everything
+make demo    # 36 real browser sessions, about 2 minutes
 ```
 
-That is the integration. `Ovxa` renders one intent. `OvxaSearch` lets the user
-type theirs — a search box for interfaces — and renders the answer underneath.
-Streaming, reconciliation, the action loop, and loading / empty / error states
-are handled by the SDK.
+Open <http://localhost:3000> and sign in as `demo@ovxa.local`. The password is `OVXA_DEMO_PASSWORD` in `.env`. `viewer@ovxa.local` has the same password and can only read.
 
-The landing page lives in [`site/`](site) and deploys to GitHub Pages. The
-hosted control plane at [ovxa.ai](https://ovxa.ai) lives in
-[`ovxa-ai/studio`](https://github.com/ovxa-ai/studio).
+If something does not work, run `make doctor`. It names the problem and the fix.
 
-## Install
+## What you can do
 
-```bash
-npm install @ovxa/sdk
-```
+- Combine agent versions, scenarios, browsers and repetitions into an experiment, and see its duration and cost before you start it.
+- Watch the browsers live, and pause, resume or cancel a run.
+- Replay any session: video in step with every action, what the agent said next to what the backend shows, and each check with its evidence.
+- Compare two runs or two agent versions, with confidence intervals that say when there is too little data.
+- Write your own [scenarios](docs/product/scenario-authoring.md) in YAML.
 
-```tsx
-import { Ovxa } from "@ovxa/sdk";
-import "@ovxa/sdk/styles.css";
+The twelve included scenarios cover budgets, cancellation policies, sold-out rooms, price changes, expired logins, declined payments, and confirmations that time out before or after the booking was stored.
 
-export function RevenueReview({ revenue }: { revenue: Record<string, unknown> }) {
-  return (
-    <Ovxa
-      intent="Compare Q2 revenue against Q1 and show where growth was lost"
-      data={revenue}
-    />
-  );
-}
-```
+## Commands
 
-The surface inherits your `color` and `font`; everything else is a token. Match
-a design system with `theme` or `--ovxa-*` custom properties, and pass
-`components` to render with your own. See the
-[SDK README](packages/sdk/README.md).
+| Command                                                | What it does                                              |
+| ------------------------------------------------------ | --------------------------------------------------------- |
+| `make dev`, `make stop`, `make restart`                | Start, stop and restart the local stack                   |
+| `make demo`                                            | Run every reference agent on every scenario               |
+| `make doctor`, `make logs`                             | Diagnose, and follow logs (`SERVICE=api` for one service) |
+| `make migrate`, `make seed`                            | Apply migrations, create the demo users                   |
+| `make reset-local`                                     | Delete all local data and start again                     |
+| `make test`, `make test-integration`, `make test-e2e`  | Unit, database and browser tests                          |
+| `make lint`, `make format`, `make check`, `make build` | Code quality and images                                   |
 
-Never ship a server key to a browser. On the backend:
+Tests and linting also need Node.js 22.12, pnpm 10 and Rust 1.97.
 
-```ts
-import { createOvxa } from "@ovxa/sdk";
+## Repository
 
-const ovxa = createOvxa({
-  apiKey: process.env.OVXA_API_KEY,
-  baseUrl: "https://ovxa.ai/api",
-});
-
-const { surface } = await ovxa.generate({ intent, state: data });
-```
-
-Until packages are on npm, consume this repo from studio as the `engine`
-submodule, or clone it as a workspace sibling. Every package ships built ESM
-and type declarations from `dist/`; `npm install` in a workspace that includes
-`engine/packages/*` builds them, so no extra step is needed there. See
-[Consuming from studio](#consuming-from-studio).
-
-## Use cases
-
-When chat is the wrong output: the user needs to **compare**, **choose**,
-**configure**, **approve**, **investigate** or **monitor** something, and a
-paragraph cannot do that. These ship as `defaultUseCases` and are the
-suggestions `OvxaSearch` shows before the user types.
-
-| | Intent | The interface that tends to win |
-| --- | --- | --- |
-| Compare | "Compare Q2 revenue against Q1 and show where growth was lost" | Two periods side by side, with the delta that explains the change |
-| Choose | "Help me pick the right plan for a team of twelve" | Options with a recommendation |
-| Configure | "Set alerting thresholds for the checkout service" | Only the fields that matter, prefilled |
-| Approve | "Review this refund request and decide" | The facts, the risk, one clear action |
-| Investigate | "Why did checkout conversion drop last Tuesday?" | A funnel, the anomaly, the sources |
-| Monitor | "Show the health of the payments pipeline right now" | Live metrics, failing step first |
-
-## How generation works
-
-```text
-Intent
-  → Context understanding
-  → Competing UI plans
-  → Quality Engine evaluation
-  → Best plan
-  → Compile + render
-  → Interaction
-  → Outcome
-  → Next decision
-```
-
-Unregistered components never execute code. Invalid generations become a simpler
-surface, never a blank screen. A missing renderer still shows the data.
-
-## Packages
-
-Dependency flow is one way. Nothing below imports anything above.
-
-| Package | Role |
-| --- | --- |
-| `@ovxa/sdk` | Zero-config embed (`Ovxa`) and search (`OvxaSearch`) |
-| `@ovxa/client` | Typed HTTP / SSE transport |
-| `@ovxa/react` | Renderer, provider, theme tokens |
-| `@ovxa/schema` | Surface, bindings, actions, patches |
-| `@ovxa/registry` | Component and action allowlist |
-| `@ovxa/intelligence` | Understand, propose, score, select |
-| `@ovxa/compiler` | Plan → generate → ground → fallback |
-| `@ovxa/protocol` | Ordered streaming events |
-| `@ovxa/streaming` | Incremental parse + compile |
-| `@ovxa/genui-runtime` | Bindings, optimistic updates |
-| `@ovxa/surface-kit` | Reference component definitions |
-| `@ovxa/surface-model` | Hosted generation against a catalogue |
-| `@ovxa/llm` | Provider adapters |
-| `@ovxa/wire` | Compact prompt encoding, token benchmark |
-
-## Develop
-
-Requires Node.js 22 or newer.
-
-```bash
-npm install          # also builds every package to dist/
-npm test
-npm run typecheck
-npm run build        # rebuild dist/ after editing a package
-npm run dev          # rebuild on change
-npm run check:dist   # load every package from dist the way npm consumers do
-```
-
-Tests and `typecheck` run against `src/` directly, so they never need a build.
-Package `exports` point at `dist/`, which is what npm consumers and the studio
-resolve; `npm run build` (or `npm run dev` while working) keeps it current.
-
-Preview the landing page with any static server, e.g.
-`python3 -m http.server -d site 4173`.
-
-CI runs on every pull request. A version tag `v*` publishes public packages to
-npm with provenance; a push to `main` that touches `site/` deploys the landing
-page. See [RELEASE.md](RELEASE.md) and [SECURITY.md](SECURITY.md).
-
-### Consuming from studio
-
-Studio includes this repository as the `engine` git submodule and lists
-`engine/packages/*` in its npm workspaces. Each engine package builds itself on
-`prepare`, so studio's `npm install` produces `dist/` for all fourteen packages
-and `@ovxa/*` imports resolve with no further configuration. After editing
-engine source inside studio, run `npm run build` (or `npm run dev`) in the
-`engine/` directory to refresh `dist/`.
+| Path                                       | Contents                                                                                                                                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crates/ovxa-core`                         | Rules without I/O: scenarios, evaluation, costs, statistics, states                                                                                        |
+| `crates/ovxa-storage`                      | Database access, tenant isolation, object storage                                                                                                          |
+| `crates/ovxa-api`, `apps/api`              | HTTP API, scheduler, worker protocol, and the `ovxa` program                                                                                               |
+| `apps/dashboard`                           | Next.js dashboard                                                                                                                                          |
+| `lab/browser-runner`, `lab/agent-adapters` | Browser worker and the agents it can run                                                                                                                   |
+| `lab/scenarios`, `lab/test-applications`   | Scenario definitions and the synthetic travel site                                                                                                         |
+| `packages/api-client`                      | OpenAPI document and the TypeScript client generated from it                                                                                               |
+| `docs`                                     | [Architecture](docs/architecture/overview.md), [decisions](docs/decisions/README.md), [security](docs/security/threat-model.md), [API](docs/api/README.md) |
 
 ## License
 
-Apache-2.0
+[Apache 2.0](LICENSE)

@@ -1,0 +1,215 @@
+# Local OVXA Agent Lab. Secrets come from .env, which `make setup` creates.
+name: ovxa
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+x-hardened: &hardened
+  logging: *logging
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-database-urls: &database-urls
+  OVXA_APP_DATABASE_URL: postgres://ovxa_app:${OVXA_APP_DB_PASSWORD:?run make setup}@postgres:5432/ovxa
+  OVXA_SYSTEM_DATABASE_URL: postgres://ovxa_system:${OVXA_SYSTEM_DB_PASSWORD:?run make setup}@postgres:5432/ovxa
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    logging: *logging
+    environment:
+      POSTGRES_DB: ovxa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make setup}
+      TRAVEL_DB_PASSWORD: ${TRAVEL_DB_PASSWORD:?run make setup}
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./infrastructure/docker/postgres-init.sh:/docker-entrypoint-initdb.d/10-travel.sh:ro
+    networks: [control]
+    healthcheck:
+      # Over TCP: the server that runs the init script listens on a socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ovxa"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  objects:
+    image: chrislusf/seaweedfs:4.40
+    command: ["mini", "-dir=/data"]
+    logging: *logging
+    environment:
+      AWS_ACCESS_KEY_ID: ${OVXA_S3_ACCESS_KEY_ID:?run make setup}
+      AWS_SECRET_ACCESS_KEY: ${OVXA_S3_SECRET_ACCESS_KEY:?run make setup}
+      S3_BUCKET: ovxa-artifacts
+    volumes: ["objects:/data"]
+    networks: [control]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8333/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+
+  migrate:
+    <<: *hardened
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    image: ovxa-local/api
+    command: [migrate]
+    read_only: true
+    environment:
+      <<: *database-urls
+      OVXA_ADMIN_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/ovxa
+    networks: [control]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  seed:
+    <<: *hardened
+    image: ovxa-local/api
+    pull_policy: never
+    command: [seed-demo]
+    read_only: true
+    environment:
+      <<: *database-urls
+      OVXA_DEMO_PASSWORD: ${OVXA_DEMO_PASSWORD:?run make setup}
+    networks: [control]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    <<: *hardened
+    image: ovxa-local/api
+    pull_policy: never
+    read_only: true
+    restart: unless-stopped
+    environment:
+      <<: *database-urls
+      OVXA_BIND: 0.0.0.0:4000
+      OVXA_S3_BUCKET: ovxa-artifacts
+      OVXA_S3_ENDPOINT: http://objects:8333
+      OVXA_S3_ACCESS_KEY_ID: ${OVXA_S3_ACCESS_KEY_ID}
+      OVXA_S3_SECRET_ACCESS_KEY: ${OVXA_S3_SECRET_ACCESS_KEY}
+      OVXA_SIGNING_KEY: ${OVXA_SIGNING_KEY:?run make setup}
+      OVXA_WORKER_TOKEN: ${OVXA_WORKER_TOKEN:?run make setup}
+      OVXA_INSECURE_COOKIES: "true"
+      OVXA_TRAVEL_SITE_URL: http://travel.test:4100
+      OVXA_TRAVEL_CONTROL_URL: http://travel:4101
+      TRAVEL_CONTROL_TOKEN: ${TRAVEL_CONTROL_TOKEN:?run make setup}
+    ports: ["127.0.0.1:${OVXA_API_PORT:-4000}:4000"]
+    networks: [control, execution]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      seed: { condition: service_completed_successfully }
+      objects: { condition: service_healthy }
+      travel: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "ovxa", "healthcheck"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  travel:
+    <<: *hardened
+    build: { context: ., dockerfile: infrastructure/docker/node.Dockerfile, target: travel }
+    image: ovxa-local/travel
+    init: true
+    restart: unless-stopped
+    environment:
+      TRAVEL_DATABASE_URL: postgres://travel:${TRAVEL_DB_PASSWORD}@postgres:5432/ovxa_travel
+      TRAVEL_CONTROL_TOKEN: ${TRAVEL_CONTROL_TOKEN}
+    ports: ["127.0.0.1:${TRAVEL_PORT:-4100}:4100"]
+    networks:
+      control:
+      execution:
+        # The browsers' address of the site. WebKit refuses cookies from the plain
+        # name, because "travel" is a public top-level domain.
+        aliases: [travel.test]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4100/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *hardened
+    build: { context: ., dockerfile: infrastructure/docker/node.Dockerfile, target: worker }
+    image: ovxa-local/worker
+    init: true
+    shm_size: 1gb
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      OVXA_API_URL: http://api:4000
+      OVXA_WORKER_TOKEN: ${OVXA_WORKER_TOKEN}
+      OVXA_WORKER_BROWSERS: ${OVXA_WORKER_BROWSERS:-chromium,firefox,webkit}
+      OVXA_WORKER_CAPACITY: ${OVXA_WORKER_CAPACITY:-2}
+    # Only this network, which has no route to the internet.
+    networks: [execution]
+    depends_on:
+      api: { condition: service_healthy }
+
+  dashboard:
+    <<: *hardened
+    build: { context: ., dockerfile: infrastructure/docker/node.Dockerfile, target: dashboard }
+    image: ovxa-local/dashboard
+    init: true
+    restart: unless-stopped
+    ports: ["127.0.0.1:${OVXA_DASHBOARD_PORT:-3000}:3000"]
+    networks: [control]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  demo:
+    <<: *hardened
+    profiles: [tools]
+    image: node:22-bookworm-slim
+    command: [node, /scripts/demo.mjs]
+    user: node
+    environment:
+      OVXA_API_URL: http://api:4000
+      OVXA_DASHBOARD_URL: http://localhost:${OVXA_DASHBOARD_PORT:-3000}
+      OVXA_DEMO_PASSWORD: ${OVXA_DEMO_PASSWORD}
+      REPETITIONS: ${REPETITIONS:-1}
+    volumes: ["./scripts:/scripts:ro"]
+    networks: [control]
+
+  # Disposable server for the integration tests. Holds nothing after it stops.
+  test-postgres:
+    profiles: [test]
+    image: postgres:18-alpine
+    command: [postgres, -c, fsync=off, -c, max_connections=300]
+    environment: { POSTGRES_PASSWORD: postgres }
+    ports: ["127.0.0.1:${OVXA_TEST_DB_PORT:-55433}:5432"]
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+networks:
+  control:
+  execution:
+    internal: true
+
+volumes:
+  postgres:
+  objects:

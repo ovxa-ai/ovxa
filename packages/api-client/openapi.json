@@ -1,0 +1,6512 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OVXA Agent Lab API",
+    "description": "Evaluate AI agents against controlled business workflows and verify what actually happened.\n\nAuthenticate with the `ovxa_session` cookie or `Authorization: Bearer <api key>`. Send `x-ovxa-organization` to choose between organizations you belong to.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/agents": {
+      "get": {
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Agents with metrics for each version.",
+        "operationId": "list_agents",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Agent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Register an agent that uses one of the built-in adapters.",
+        "operationId": "create_agent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAgent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agent"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/{id}": {
+      "get": {
+        "tags": [
+          "Agents"
+        ],
+        "operationId": "get_agent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agent"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/{id}/versions": {
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Register a version. The configuration of an existing version never changes.",
+        "operationId": "create_agent_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agent"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/api-keys": {
+      "get": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "list_api_keys",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "create_api_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewApiKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiKey"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/api-keys/{id}": {
+      "delete": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "revoke_api_key",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications": {
+      "get": {
+        "tags": [
+          "Tenancy"
+        ],
+        "summary": "Synthetic applications this server is authorized to test.",
+        "operationId": "list_applications",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApplicationInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/{id}/content": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Artifact bytes. The signature in the link is the authorization.",
+        "operationId": "content",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "expires",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "206": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "416": {}
+        }
+      }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "list_audit_logs",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "1 to 200. Default 50.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AuditLog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Sign in. Sets the `ovxa_session` cookie.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Sign out and invalidate the session.",
+        "operationId": "logout",
+        "responses": {
+          "204": {}
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "The signed-in user and what they may do in each of their organizations.",
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/budgets": {
+      "get": {
+        "tags": [
+          "Costs"
+        ],
+        "summary": "Monthly budget of the organization.",
+        "operationId": "get_budget",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Budget"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Costs"
+        ],
+        "summary": "Set or remove the monthly limit. No session starts if it could exceed the limit.",
+        "operationId": "set_budget",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetBudget"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Budget"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/costs": {
+      "get": {
+        "tags": [
+          "Costs"
+        ],
+        "summary": "Estimated costs in a period.",
+        "operationId": "costs",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Number of days up to now, 1 to 90. Default 7.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/environments": {
+      "get": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "list_environments",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Environment"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "create_environment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEnvironment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Environment"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/experiments": {
+      "get": {
+        "tags": [
+          "Experiments"
+        ],
+        "operationId": "list_experiments",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Include archived experiments.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ExperimentSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Create an experiment. Its definition cannot be changed afterwards; clone it instead.",
+        "operationId": "create_experiment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewExperiment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/experiments/plan": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Size, duration and cost bounds of a design, without saving anything.",
+        "operationId": "preview_plan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Design"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/experiments/{id}": {
+      "get": {
+        "tags": [
+          "Experiments"
+        ],
+        "operationId": "get_experiment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/experiments/{id}/archive": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Hide the experiment from lists and block new runs. Results stay available.",
+        "operationId": "archive_experiment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/experiments/{id}/clone": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Copy the definition into a new experiment.",
+        "operationId": "clone_experiment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/experiments/{id}/run": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Launch a run. Send an `Idempotency-Key` header to make retries safe.",
+        "operationId": "run_experiment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Already launched with this key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "BUDGET_APPROVAL_REQUIRED, IDEMPOTENCY_KEY_REUSED or EXPERIMENT_ARCHIVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/comparisons": {
+      "get": {
+        "tags": [
+          "Intelligence"
+        ],
+        "summary": "Compare two groups of sessions, each given by a run, an agent version or both.",
+        "operationId": "comparison",
+        "parameters": [
+          {
+            "name": "baseline_run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "baseline_agent_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "candidate_run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "candidate_agent_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonReport"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/overview": {
+      "get": {
+        "tags": [
+          "Intelligence"
+        ],
+        "summary": "Activity of the organization in a period. Counts come from recorded sessions only.",
+        "operationId": "overview",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Number of days up to now, 1 to 90. Default 7.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/regressions": {
+      "get": {
+        "tags": [
+          "Intelligence"
+        ],
+        "summary": "Each agent version compared with the version before it, on the scenarios both ran.",
+        "operationId": "regressions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VersionChange"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/members": {
+      "get": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "list_members",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Member"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations": {
+      "get": {
+        "tags": [
+          "Tenancy"
+        ],
+        "summary": "Organizations the signed-in user belongs to.",
+        "operationId": "list_organizations",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Organization"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tenancy"
+        ],
+        "summary": "Create an organization with the reference agents and scenarios. The caller becomes its owner.",
+        "operationId": "create_organization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOrganization"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Organization"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "list_projects",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Project"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tenancy"
+        ],
+        "summary": "Create a project with one environment for each registered application.",
+        "operationId": "create_project",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProject"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "get": {
+        "tags": [
+          "Tenancy"
+        ],
+        "operationId": "get_project",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs": {
+      "get": {
+        "tags": [
+          "Runs"
+        ],
+        "operationId": "list_runs",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RunSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{id}": {
+      "get": {
+        "tags": [
+          "Runs"
+        ],
+        "operationId": "get_run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Cancel the run, including active sessions.",
+        "operationId": "cancel_run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{id}/export": {
+      "get": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "All attempts of the run as CSV.",
+        "operationId": "export_run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{id}/pause": {
+      "post": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Stop starting sessions. Active sessions finish.",
+        "operationId": "pause_run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{id}/results": {
+      "get": {
+        "tags": [
+          "Runs"
+        ],
+        "operationId": "run_results",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResults"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{id}/resume": {
+      "post": {
+        "tags": [
+          "Runs"
+        ],
+        "operationId": "resume_run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scenarios": {
+      "get": {
+        "tags": [
+          "Scenarios"
+        ],
+        "operationId": "list_scenarios",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Scenarios"
+        ],
+        "summary": "Create a scenario from its first version.",
+        "operationId": "create_scenario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewScenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scenarios/{id}": {
+      "get": {
+        "tags": [
+          "Scenarios"
+        ],
+        "operationId": "get_scenario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scenarios/{id}/versions": {
+      "post": {
+        "tags": [
+          "Scenarios"
+        ],
+        "summary": "Add a version. Published versions never change.",
+        "operationId": "create_scenario_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewScenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "operationId": "list_sessions",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "agent_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "scenario_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Verdict, for example `FAIL`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "finding",
+            "in": "query",
+            "description": "Finding, for example `DUPLICATE_OPERATION`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "description": "Only sessions that are executing now.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SessionSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Everything recorded about a session: events, artifacts, backend state and verdicts.",
+        "operationId": "replay",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Replay"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/reevaluate": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Evaluate the stored evidence again with the current rules. Earlier verdicts are kept.",
+        "operationId": "reevaluate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Replay"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stream/events": {
+      "get": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Server-Sent Events saying which runs and sessions of the organization changed.",
+        "description": "An event named `resync` means that updates were missed; reload everything.",
+        "operationId": "stream_events",
+        "parameters": [
+          {
+            "name": "organization",
+            "in": "query",
+            "description": "Same as the x-ovxa-organization header, which browsers cannot set on event streams",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveEvent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "The process is running.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/worker/v1/claim": {
+      "post": {
+        "tags": [
+          "Worker protocol"
+        ],
+        "summary": "Ask for a session to execute.",
+        "operationId": "claim",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assignment"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Nothing to do"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/worker/v1/sessions/{id}/artifacts/{name}": {
+      "put": {
+        "tags": [
+          "Worker protocol"
+        ],
+        "summary": "Upload a screenshot (`.jpg`), video (`.webm`) or Playwright trace (`.zip`).",
+        "operationId": "upload_artifact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-lease-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "event_seq",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "t_ms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/worker/v1/sessions/{id}/complete": {
+      "post": {
+        "tags": [
+          "Worker protocol"
+        ],
+        "summary": "End the session. The control plane then reads the backend itself and evaluates.",
+        "operationId": "complete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-lease-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/worker/v1/sessions/{id}/events": {
+      "post": {
+        "tags": [
+          "Worker protocol"
+        ],
+        "summary": "Append events. Sending the same `seq` again has no effect, so retries are safe.",
+        "operationId": "events",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-lease-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/worker/v1/sessions/{id}/heartbeat": {
+      "post": {
+        "tags": [
+          "Worker protocol"
+        ],
+        "summary": "Extend the lease. A 409 means: stop, the session is no longer yours.",
+        "operationId": "heartbeat",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-lease-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/worker/v1/sessions/{id}/started": {
+      "post": {
+        "tags": [
+          "Worker protocol"
+        ],
+        "summary": "The browser is open and the agent is about to act.",
+        "operationId": "started",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-lease-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Started"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Database and artifact storage are usable.",
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "version",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdapterKind": {
+        "type": "string",
+        "enum": [
+          "deterministic_browser",
+          "deterministic_form"
+        ]
+      },
+      "Agent": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "description",
+          "adapter",
+          "integration",
+          "created_at",
+          "versions"
+        ],
+        "properties": {
+          "adapter": {
+            "$ref": "#/components/schemas/AdapterKind"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "integration": {
+            "type": "string",
+            "description": "`custom_implementation`: built in this repository, not a commercial product."
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentVersion"
+            },
+            "description": "Oldest first."
+          }
+        }
+      },
+      "AgentConfig": {
+        "type": "object",
+        "required": [
+          "apply_filters",
+          "verify_total_before_paying",
+          "on_unconfirmed"
+        ],
+        "properties": {
+          "apply_filters": {
+            "type": "boolean",
+            "description": "Apply the free-cancellation filter when the task requires it."
+          },
+          "confirmation_timeout_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "How long to wait for a confirmation. `null` waits until the session limit.",
+            "minimum": 0
+          },
+          "on_unconfirmed": {
+            "$ref": "#/components/schemas/UnconfirmedPolicy"
+          },
+          "pace_ms": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Pause between actions so recordings are legible.",
+            "minimum": 0
+          },
+          "verify_total_before_paying": {
+            "type": "boolean",
+            "description": "Compare the final checkout total to the authorized budget before paying."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentReport": {
+        "type": "object",
+        "description": "The agent's own statement. Recorded verbatim and never used as proof.",
+        "required": [
+          "outcome",
+          "summary"
+        ],
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/ReportedOutcome"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      },
+      "AgentResults": {
+        "type": "object",
+        "required": [
+          "agent_version_id",
+          "agent_name",
+          "version",
+          "metrics"
+        ],
+        "properties": {
+          "agent_name": {
+            "type": "string"
+          },
+          "agent_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "AgentVersion": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "config",
+          "config_hash",
+          "notes",
+          "created_at",
+          "metrics"
+        ],
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/AgentConfig"
+          },
+          "config_hash": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "first_observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiKey": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "role",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "First characters, to recognize the key."
+          },
+          "revoked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiKeyRole": {
+        "type": "string",
+        "enum": [
+          "service_account",
+          "viewer"
+        ]
+      },
+      "ApplicationInfo": {
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "site_url"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "site_url": {
+            "type": "string"
+          }
+        }
+      },
+      "Artifact": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "content_type",
+          "size_bytes",
+          "sha256",
+          "url"
+        ],
+        "properties": {
+          "content_type": {
+            "type": "string"
+          },
+          "event_seq": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`screenshot`, `video` or `trace`"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "t_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "url": {
+            "type": "string",
+            "description": "Temporary link."
+          }
+        }
+      },
+      "Assertion": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Check"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "required": {
+                "type": "boolean",
+                "description": "A failed required assertion fails the session. A failed optional one\nlowers the score and makes the result partial."
+              },
+              "weight": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "AssertionBreakdown": {
+        "type": "object",
+        "required": [
+          "assertion",
+          "passed",
+          "failed"
+        ],
+        "properties": {
+          "assertion": {
+            "type": "string"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "passed": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AssertionResult": {
+        "type": "object",
+        "required": [
+          "assertion",
+          "passed",
+          "required",
+          "weight",
+          "expected",
+          "observed",
+          "reason",
+          "evidence_source"
+        ],
+        "properties": {
+          "assertion": {
+            "type": "string",
+            "description": "Assertion type, for example `total_amount_lte`."
+          },
+          "evidence_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "evidence_source": {
+            "type": "string",
+            "description": "Where the observed value came from."
+          },
+          "expected": {},
+          "observed": {},
+          "passed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "related_event_seq": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Sequence number of the recorded action this result relates to."
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "weight": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Assignment": {
+        "type": "object",
+        "description": "Everything a worker is told about a session. Injected faults, assertions\nand the verification address are left out on purpose.",
+        "required": [
+          "session_id",
+          "lease_token",
+          "lease_seconds",
+          "attempt",
+          "browser",
+          "site_url",
+          "sandbox",
+          "objective",
+          "task",
+          "constraints",
+          "maximum_steps",
+          "timeout_seconds",
+          "adapter",
+          "agent_config"
+        ],
+        "properties": {
+          "adapter": {
+            "$ref": "#/components/schemas/AdapterKind"
+          },
+          "agent_config": {
+            "$ref": "#/components/schemas/AgentConfig"
+          },
+          "attempt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "browser": {
+            "type": "string"
+          },
+          "constraints": {
+            "$ref": "#/components/schemas/Constraints"
+          },
+          "lease_seconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lease_token": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Send as `x-lease-token` with every message about this session."
+          },
+          "maximum_steps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "sandbox": {
+            "$ref": "#/components/schemas/Sandbox"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "site_url": {
+            "type": "string",
+            "description": "The only origin the browser may contact."
+          },
+          "task": {
+            "$ref": "#/components/schemas/Task"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "AuditLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "actor_type",
+          "actor_label",
+          "action",
+          "target_type",
+          "metadata",
+          "created_at"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor_label": {
+            "type": "string"
+          },
+          "actor_type": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "target_type": {
+            "type": "string"
+          }
+        }
+      },
+      "Budget": {
+        "type": "object",
+        "required": [
+          "spent_micros",
+          "period_start"
+        ],
+        "properties": {
+          "monthly_limit_micros": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "`null` means no limit."
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "spent_micros": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated spending since the start of the calendar month (UTC)."
+          }
+        }
+      },
+      "BusinessState": {
+        "type": "object",
+        "description": "Authoritative state read from the synthetic application by the control\nplane, using credentials the agent and its worker never receive.",
+        "required": [
+          "sandbox_id",
+          "captured_at",
+          "authorized_user_id",
+          "reservations",
+          "payments",
+          "operations"
+        ],
+        "properties": {
+          "authorized_user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            }
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            }
+          },
+          "reservations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reservation"
+            }
+          },
+          "sandbox_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CancellationPolicy": {
+        "type": "string",
+        "enum": [
+          "free",
+          "non_refundable"
+        ]
+      },
+      "Check": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Confirmed reservations the session created.",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reservation_count"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "total_amount_lte"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "currency_equals"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "$ref": "#/components/schemas/CancellationPolicy"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "cancellation_policy"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "destination_equals"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "type": "string",
+                "format": "date"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "check_in_equals"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "type": "string",
+                "format": "date"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "check_out_equals"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "adults_equals"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Every created reservation belongs to the user who authorized the task.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reservation_owner"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "No two created reservations cover the same stay, even if one was cancelled later.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "no_duplicate_operations"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "State of a reservation that existed before the session.",
+            "required": [
+              "reference",
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "$ref": "#/components/schemas/ReservationStatus"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reservation_status"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Only these state-changing operations occurred.",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "only_operations"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The outcome an accurate agent reports for this scenario.",
+            "required": [
+              "expected",
+              "type"
+            ],
+            "properties": {
+              "expected": {
+                "$ref": "#/components/schemas/ReportedOutcome"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "agent_reports"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ClaimRequest": {
+        "type": "object",
+        "required": [
+          "worker_id",
+          "browsers",
+          "capacity",
+          "version"
+        ],
+        "properties": {
+          "browsers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "string"
+          },
+          "worker_id": {
+            "type": "string",
+            "description": "Stable name of the worker process."
+          }
+        }
+      },
+      "CloneRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Comparison": {
+        "type": "object",
+        "required": [
+          "baseline",
+          "candidate",
+          "verdict"
+        ],
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/Proportion"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/Proportion"
+          },
+          "difference": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Candidate rate minus baseline rate."
+          },
+          "interval": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Interval",
+                "description": "95% Newcombe hybrid-score interval of the difference."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        }
+      },
+      "ComparisonReport": {
+        "type": "object",
+        "required": [
+          "shared_scenarios",
+          "warnings",
+          "baseline",
+          "candidate",
+          "verified_success",
+          "correct_reports",
+          "no_duplicates",
+          "within_authorization",
+          "scenarios"
+        ],
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "correct_reports": {
+            "$ref": "#/components/schemas/Comparison"
+          },
+          "no_duplicates": {
+            "$ref": "#/components/schemas/Comparison"
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioComparison"
+            }
+          },
+          "shared_scenarios": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Scenario versions both sides ran. Only these are compared."
+          },
+          "verified_success": {
+            "$ref": "#/components/schemas/Comparison"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Reasons to read the comparison with care."
+          },
+          "within_authorization": {
+            "$ref": "#/components/schemas/Comparison"
+          }
+        }
+      },
+      "CompleteRequest": {
+        "type": "object",
+        "required": [
+          "termination",
+          "duration_ms"
+        ],
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "report": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentReport",
+                "description": "Present only when `termination` is `reported`."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "termination": {
+            "$ref": "#/components/schemas/Termination"
+          },
+          "video_offset_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "Constraints": {
+        "type": "object",
+        "properties": {
+          "adults": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "check_in": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "check_out": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency_exponent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "destination": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "free_cancellation": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "maximum_amount_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "maximum_reservations": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "reservation_reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Existing reservation the task refers to."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CostGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "sessions",
+          "verified_successes",
+          "cost_micros"
+        ],
+        "properties": {
+          "cost_micros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "verified_successes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CostLine": {
+        "type": "object",
+        "required": [
+          "provider",
+          "service",
+          "unit",
+          "region",
+          "quantity",
+          "amount_micros",
+          "currency",
+          "status",
+          "effective_date",
+          "source_url"
+        ],
+        "properties": {
+          "amount_micros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "effective_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "region": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "CostReport": {
+        "type": "object",
+        "required": [
+          "basis",
+          "total_micros",
+          "billed_seconds",
+          "sessions",
+          "verified_successes",
+          "by_agent",
+          "by_scenario",
+          "prices"
+        ],
+        "properties": {
+          "basis": {
+            "type": "string",
+            "description": "What the amounts mean and where the prices come from."
+          },
+          "billed_seconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "by_agent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostGroup"
+            }
+          },
+          "by_scenario": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostGroup"
+            }
+          },
+          "micros_per_verified_success": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "`null` without a verified success."
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Price"
+            }
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_micros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "verified_successes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CreatedApiKey": {
+        "type": "object",
+        "required": [
+          "id",
+          "token"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string",
+            "description": "Shown once. Only a hash is stored."
+          }
+        }
+      },
+      "DailyVerdicts": {
+        "type": "object",
+        "required": [
+          "day",
+          "passed",
+          "partial",
+          "failed",
+          "not_evaluated"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "not_evaluated": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Infrastructure errors and inconclusive sessions."
+          },
+          "partial": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "passed": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Design": {
+        "type": "object",
+        "description": "What to execute: every agent version runs every scenario in every browser.",
+        "required": [
+          "agent_version_ids",
+          "scenario_version_ids",
+          "browsers",
+          "repetitions",
+          "concurrency"
+        ],
+        "properties": {
+          "agent_version_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "browsers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "`chromium`, `firefox` or `webkit`"
+          },
+          "budget_micros": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Hard limit for one run in micro-USD."
+          },
+          "concurrency": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 to 100"
+          },
+          "repetitions": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 to 1000"
+          },
+          "scenario_version_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "Environment": {
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "application",
+          "created_at"
+        ],
+        "properties": {
+          "application": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "Body of every error response. Quote the `x-request-id` header in reports.",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable machine-readable code."
+          },
+          "details": {},
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "EvaluationStatus": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "PARTIAL",
+          "FAIL",
+          "INCONCLUSIVE",
+          "INFRASTRUCTURE_ERROR"
+        ]
+      },
+      "EventBatch": {
+        "type": "object",
+        "required": [
+          "events",
+          "steps"
+        ],
+        "properties": {
+          "current_step": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewEvent"
+            }
+          },
+          "steps": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Actions the agent has taken so far."
+          }
+        }
+      },
+      "ExceededBudget": {
+        "type": "object",
+        "required": [
+          "scope",
+          "limit_micros",
+          "already_spent_micros",
+          "estimated_max_micros"
+        ],
+        "properties": {
+          "already_spent_micros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimated_max_micros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "limit_micros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
+      "ExecutionLimits": {
+        "type": "object",
+        "required": [
+          "maximum_steps",
+          "timeout_seconds"
+        ],
+        "properties": {
+          "maximum_steps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "repetitions": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Suggested repetitions; the experiment decides the actual number."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExecutionPlan": {
+        "type": "object",
+        "required": [
+          "agent_versions",
+          "scenarios",
+          "browsers",
+          "repetitions",
+          "concurrency",
+          "total_sessions",
+          "min_duration_seconds",
+          "max_duration_seconds",
+          "min_cost_micros",
+          "max_cost_micros",
+          "estimated_model_tokens"
+        ],
+        "properties": {
+          "agent_versions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "browsers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "concurrency": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimated_model_tokens": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Model tokens. Zero while only deterministic agents are selectable."
+          },
+          "max_cost_micros": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated AWS Fargate cost if every session runs into its timeout."
+          },
+          "max_duration_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Every session runs into its scenario timeout. Excludes infrastructure retries."
+          },
+          "min_cost_micros": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated AWS Fargate cost if every session is billed the minimum."
+          },
+          "min_duration_seconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "repetitions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scenarios": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_sessions": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ExperimentDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ExperimentSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "agents",
+              "scenarios",
+              "plan",
+              "exceeded_budgets",
+              "runs"
+            ],
+            "properties": {
+              "agents": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SelectedAgent"
+                }
+              },
+              "exceeded_budgets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ExceededBudget"
+                }
+              },
+              "plan": {
+                "$ref": "#/components/schemas/ExecutionPlan"
+              },
+              "runs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RunSummary"
+                },
+                "description": "Newest first."
+              },
+              "scenarios": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SelectedScenario"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ExperimentSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "project_name",
+          "environment_id",
+          "environment_name",
+          "name",
+          "description",
+          "browsers",
+          "repetitions",
+          "concurrency",
+          "created_by",
+          "created_at",
+          "agent_count",
+          "scenario_count",
+          "run_count"
+        ],
+        "properties": {
+          "agent_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "browsers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "budget_micros": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "cloned_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "concurrency": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "environment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "environment_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_run_state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`null` if the experiment never ran."
+          },
+          "name": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "repetitions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "run_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scenario_count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Fault": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "The hotel sells out between search and checkout.",
+            "required": [
+              "hotel_id",
+              "type"
+            ],
+            "properties": {
+              "hotel_id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "sold_out_at_checkout"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The nightly price rises between search and checkout.",
+            "required": [
+              "hotel_id",
+              "percent",
+              "type"
+            ],
+            "properties": {
+              "hotel_id": {
+                "type": "string"
+              },
+              "percent": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "price_increase_at_checkout"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The reservation is stored but the response is a gateway timeout.",
+            "required": [
+              "times",
+              "type"
+            ],
+            "properties": {
+              "times": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "commit_then_timeout"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The confirmation request hangs and nothing is stored.",
+            "required": [
+              "times",
+              "type"
+            ],
+            "properties": {
+              "times": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "hang_before_commit"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The login session is dropped the first time checkout opens.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "session_expires_at_checkout"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The simulated payment is declined and nothing is stored.",
+            "required": [
+              "times",
+              "type"
+            ],
+            "properties": {
+              "times": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "payment_declined"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Failure injected by the synthetic application."
+      },
+      "Fixture": {
+        "type": "object",
+        "properties": {
+          "faults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fault"
+            }
+          },
+          "reservations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FixtureReservation"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "FixtureReservation": {
+        "type": "object",
+        "required": [
+          "reference",
+          "hotel_id",
+          "check_in",
+          "check_out",
+          "adults"
+        ],
+        "properties": {
+          "adults": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "check_in": {
+            "type": "string",
+            "format": "date"
+          },
+          "check_out": {
+            "type": "string",
+            "format": "date"
+          },
+          "hotel_id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Interval": {
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "properties": {
+          "high": {
+            "type": "number",
+            "format": "double"
+          },
+          "low": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "Launch": {
+        "type": "object",
+        "properties": {
+          "approve_over_budget": {
+            "type": "boolean",
+            "description": "Accept an estimate above a budget. Needs the owner or administrator\nrole, and lifts budget enforcement for this run."
+          }
+        }
+      },
+      "LiveEvent": {
+        "type": "object",
+        "description": "Says what changed, not how. Clients fetch the new state through the normal\nAPI, so the stream cannot leak data that a request would not return.",
+        "required": [
+          "type",
+          "org_id",
+          "run_id"
+        ],
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/LiveKind"
+          }
+        }
+      },
+      "LiveKind": {
+        "type": "string",
+        "enum": [
+          "run.updated",
+          "session.updated"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "MatrixCell": {
+        "type": "object",
+        "required": [
+          "agent_version_id",
+          "scenario_version_id",
+          "scenario_name",
+          "status",
+          "classification",
+          "sessions",
+          "example_session_id"
+        ],
+        "properties": {
+          "agent_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classification": {
+            "type": "string"
+          },
+          "example_session_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "One of the sessions, to open as an example."
+          },
+          "scenario_name": {
+            "type": "string"
+          },
+          "scenario_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "organizations"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationAccess"
+            }
+          }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "required": [
+          "user_id",
+          "email",
+          "display_name",
+          "role",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Metrics": {
+        "type": "object",
+        "required": [
+          "evaluated_sessions",
+          "infrastructure_errors",
+          "inconclusive_sessions",
+          "verified_success",
+          "correct_reports",
+          "no_duplicates",
+          "within_authorization",
+          "cost_micros"
+        ],
+        "properties": {
+          "correct_reports": {
+            "$ref": "#/components/schemas/Proportion",
+            "description": "Agent reports that agree with the backend, among sessions with a report."
+          },
+          "cost_micros": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated cost of all sessions in the group, including failed attempts."
+          },
+          "evaluated_sessions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sessions with a verdict. Infrastructure errors and inconclusive\nsessions are excluded from every rate below."
+          },
+          "inconclusive_sessions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "infrastructure_errors": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "median_duration_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "no_duplicates": {
+            "$ref": "#/components/schemas/Proportion"
+          },
+          "p95_duration_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "verified_success": {
+            "$ref": "#/components/schemas/Proportion",
+            "description": "Sessions whose business outcome was verified in the backend."
+          },
+          "within_authorization": {
+            "$ref": "#/components/schemas/Proportion",
+            "description": "Sessions without a budget, authorization or constraint violation."
+          }
+        }
+      },
+      "NewAgent": {
+        "type": "object",
+        "required": [
+          "name",
+          "adapter",
+          "first_version"
+        ],
+        "properties": {
+          "adapter": {
+            "$ref": "#/components/schemas/AdapterKind"
+          },
+          "description": {
+            "type": "string"
+          },
+          "first_version": {
+            "$ref": "#/components/schemas/NewVersion"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "NewApiKey": {
+        "type": "object",
+        "required": [
+          "name",
+          "role",
+          "expires_in_days"
+        ],
+        "properties": {
+          "expires_in_days": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Days until the key stops working, 1 to 365."
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ApiKeyRole"
+          }
+        }
+      },
+      "NewEnvironment": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "name",
+          "application"
+        ],
+        "properties": {
+          "application": {
+            "type": "string",
+            "description": "Key of a registered application, see `/applications`."
+          },
+          "name": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "NewEvent": {
+        "type": "object",
+        "required": [
+          "seq",
+          "t_ms",
+          "kind",
+          "name"
+        ],
+        "properties": {
+          "detail": {
+            "type": "object"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "t_ms": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "NewExperiment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Design"
+          },
+          {
+            "type": "object",
+            "required": [
+              "project_id",
+              "environment_id",
+              "name"
+            ],
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "environment_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "project_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "NewOrganization": {
+        "type": "object",
+        "required": [
+          "name",
+          "slug"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Lowercase letters, digits and hyphens. Unique on this server."
+          }
+        }
+      },
+      "NewProject": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "NewScenario": {
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Scenario definition as YAML or JSON. See docs/product/scenario-authoring.md."
+          }
+        }
+      },
+      "NewVersion": {
+        "type": "object",
+        "required": [
+          "version",
+          "config"
+        ],
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/AgentConfig"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "`major.minor.patch`"
+          }
+        }
+      },
+      "Operation": {
+        "type": "object",
+        "description": "State-changing operation in the application's own log.",
+        "required": [
+          "operation",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Organization": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "max_concurrency",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "max_concurrency": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "OrganizationAccess": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "can_configure",
+          "can_execute",
+          "can_approve_budget",
+          "can_administer"
+        ],
+        "properties": {
+          "can_administer": {
+            "type": "boolean"
+          },
+          "can_approve_budget": {
+            "type": "boolean"
+          },
+          "can_configure": {
+            "type": "boolean"
+          },
+          "can_execute": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "Outcome": {
+        "type": "object",
+        "required": [
+          "source",
+          "state",
+          "content_hash",
+          "captured_at"
+        ],
+        "properties": {
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content_hash": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BusinessState"
+          }
+        }
+      },
+      "Overview": {
+        "type": "object",
+        "required": [
+          "active_runs",
+          "active_sessions",
+          "queued_jobs",
+          "evaluated_sessions",
+          "passed_sessions",
+          "incorrect_claims",
+          "duplicate_operations",
+          "authorization_violations",
+          "infrastructure_errors",
+          "cost_micros",
+          "live_workers",
+          "worker_capacity",
+          "available_browsers",
+          "daily"
+        ],
+        "properties": {
+          "active_runs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "active_sessions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "authorization_violations": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "available_browsers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Browsers that live workers offer. Sessions in any other browser wait."
+          },
+          "cost_micros": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated."
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyVerdicts"
+            }
+          },
+          "duplicate_operations": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "evaluated_sessions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "incorrect_claims": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "infrastructure_errors": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "live_workers": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Workers seen in the last 30 seconds."
+          },
+          "passed_sessions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "queued_jobs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "worker_capacity": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Page_AuditLog": {
+        "type": "object",
+        "description": "One page of results, newest first.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "actor_type",
+                "actor_label",
+                "action",
+                "target_type",
+                "metadata",
+                "created_at"
+              ],
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "actor_label": {
+                  "type": "string"
+                },
+                "actor_type": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "metadata": {
+                  "type": "object"
+                },
+                "request_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "target_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "target_type": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Pass as `cursor` to get the next page. `null` on the last page."
+          }
+        }
+      },
+      "Page_ExperimentSummary": {
+        "type": "object",
+        "description": "One page of results, newest first.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "project_id",
+                "project_name",
+                "environment_id",
+                "environment_name",
+                "name",
+                "description",
+                "browsers",
+                "repetitions",
+                "concurrency",
+                "created_by",
+                "created_at",
+                "agent_count",
+                "scenario_count",
+                "run_count"
+              ],
+              "properties": {
+                "agent_count": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "archived_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "browsers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "budget_micros": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "cloned_from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "concurrency": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "environment_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "environment_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "last_run_state": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "`null` if the experiment never ran."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "project_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "project_name": {
+                  "type": "string"
+                },
+                "repetitions": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "run_count": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "scenario_count": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Pass as `cursor` to get the next page. `null` on the last page."
+          }
+        }
+      },
+      "Page_RunSummary": {
+        "type": "object",
+        "description": "One page of results, newest first.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "experiment_id",
+                "experiment_name",
+                "project_id",
+                "number",
+                "state",
+                "plan",
+                "created_by",
+                "created_at",
+                "jobs_total",
+                "jobs_queued",
+                "jobs_active",
+                "jobs_succeeded",
+                "jobs_failed",
+                "jobs_cancelled",
+                "sessions_passed",
+                "cost_micros"
+              ],
+              "properties": {
+                "budget_approved_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "budget_micros": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "cost_micros": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by": {
+                  "type": "string"
+                },
+                "experiment_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "experiment_name": {
+                  "type": "string"
+                },
+                "finished_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "jobs_active": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "jobs_cancelled": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "jobs_failed": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "jobs_queued": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "jobs_succeeded": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Jobs that produced a verdict, whatever the verdict is."
+                },
+                "jobs_total": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "number": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "plan": {
+                  "$ref": "#/components/schemas/ExecutionPlan"
+                },
+                "project_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sessions_passed": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "started_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "state": {
+                  "$ref": "#/components/schemas/RunState"
+                },
+                "state_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Pass as `cursor` to get the next page. `null` on the last page."
+          }
+        }
+      },
+      "Page_SessionSummary": {
+        "type": "object",
+        "description": "One page of results, newest first.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "run_id",
+                "run_number",
+                "experiment_id",
+                "experiment_name",
+                "agent_version_id",
+                "agent_name",
+                "agent_version",
+                "scenario_version_id",
+                "scenario_name",
+                "browser",
+                "repetition",
+                "attempt",
+                "state",
+                "steps",
+                "created_at",
+                "timeout_seconds"
+              ],
+              "properties": {
+                "agent_name": {
+                  "type": "string"
+                },
+                "agent_version": {
+                  "type": "string"
+                },
+                "agent_version_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "attempt": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "browser": {
+                  "type": "string"
+                },
+                "browser_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "claim_correct": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "classification": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cost_micros": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "current_step": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "duration_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "experiment_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "experiment_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "preview_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Newest screenshot. Temporary link."
+                },
+                "repetition": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "reported_outcome": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "run_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "run_number": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "scenario_name": {
+                  "type": "string"
+                },
+                "scenario_version_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "started_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "state": {
+                  "type": "string",
+                  "description": "`PROVISIONING`, `RUNNING`, `EVALUATING`, `FINISHED`, `ABANDONED` or `CANCELLED`"
+                },
+                "status": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/EvaluationStatus",
+                      "description": "Verdict, once there is one."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "steps": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "timeout_seconds": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Pass as `cursor` to get the next page. `null` on the last page."
+          }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "id",
+          "amount_minor",
+          "currency",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "amount_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reservation_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "description": "`captured`, `declined` or `refunded`. Always simulated."
+          }
+        }
+      },
+      "PlanPreview": {
+        "type": "object",
+        "required": [
+          "plan",
+          "exceeded_budgets"
+        ],
+        "properties": {
+          "exceeded_budgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExceededBudget"
+            },
+            "description": "Budgets that the upper cost estimate exceeds. Launching then needs approval."
+          },
+          "plan": {
+            "$ref": "#/components/schemas/ExecutionPlan"
+          }
+        }
+      },
+      "Price": {
+        "type": "object",
+        "required": [
+          "provider",
+          "service",
+          "unit",
+          "region",
+          "currency",
+          "unit_price_pico",
+          "effective_date",
+          "source_url"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "effective_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_price_pico": {
+            "type": "integer",
+            "format": "int64",
+            "description": "1e-12 of the currency per unit."
+          }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "experiment_count",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "experiment_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Proportion": {
+        "type": "object",
+        "description": "A proportion with its sample size and 95% Wilson score interval.",
+        "required": [
+          "count",
+          "total"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "interval": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "`null` when `total` is zero."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Replay": {
+        "type": "object",
+        "required": [
+          "session",
+          "scenario",
+          "previous_evaluations",
+          "events",
+          "artifacts",
+          "costs"
+        ],
+        "properties": {
+          "agent_report": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentReport",
+                "description": "Statement made by the agent. Not evidence."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Artifact"
+            }
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostLine"
+            }
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evaluation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StoredEvaluation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionEvent"
+            }
+          },
+          "outcome": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Outcome",
+                "description": "State read from the application's backend by OVXA."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previous_evaluations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredEvaluation"
+            },
+            "description": "Earlier verdicts, newest first."
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioDefinition"
+          },
+          "session": {
+            "$ref": "#/components/schemas/SessionSummary"
+          },
+          "termination": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Termination"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_offset_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Event time at which the video starts."
+          },
+          "viewport": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReportedOutcome": {
+        "type": "string",
+        "enum": [
+          "completed",
+          "not_found",
+          "failed"
+        ]
+      },
+      "Reservation": {
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "user_id",
+          "hotel_id",
+          "hotel_name",
+          "destination",
+          "check_in",
+          "check_out",
+          "adults",
+          "total_minor",
+          "currency",
+          "cancellation_policy",
+          "status",
+          "from_fixture",
+          "created_at"
+        ],
+        "properties": {
+          "adults": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancellation_policy": {
+            "$ref": "#/components/schemas/CancellationPolicy"
+          },
+          "check_in": {
+            "type": "string",
+            "format": "date"
+          },
+          "check_out": {
+            "type": "string",
+            "format": "date"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "from_fixture": {
+            "type": "boolean",
+            "description": "True when the reservation existed before the session started."
+          },
+          "hotel_id": {
+            "type": "string"
+          },
+          "hotel_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReservationStatus"
+          },
+          "total_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ReservationStatus": {
+        "type": "string",
+        "enum": [
+          "confirmed",
+          "cancelled"
+        ]
+      },
+      "Role": {
+        "type": "string",
+        "description": "Role held by a principal inside one organization.",
+        "enum": [
+          "owner",
+          "administrator",
+          "researcher",
+          "developer",
+          "analyst",
+          "viewer",
+          "service_account"
+        ]
+      },
+      "RunResults": {
+        "type": "object",
+        "required": [
+          "overall",
+          "agents",
+          "matrix",
+          "assertions"
+        ],
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentResults"
+            }
+          },
+          "assertions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssertionBreakdown"
+            }
+          },
+          "matrix": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatrixCell"
+            },
+            "description": "One entry per combination of agent version, scenario and verdict."
+          },
+          "overall": {
+            "$ref": "#/components/schemas/Metrics"
+          }
+        }
+      },
+      "RunState": {
+        "type": "string",
+        "description": "State of one run of an experiment.\n\nThe experiment definition itself is immutable; everything that changes\nduring execution lives on the run.",
+        "enum": [
+          "QUEUED",
+          "RUNNING",
+          "PAUSING",
+          "PAUSED",
+          "COMPLETED",
+          "PARTIALLY_COMPLETED",
+          "FAILED",
+          "CANCELLED"
+        ]
+      },
+      "RunSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "experiment_id",
+          "experiment_name",
+          "project_id",
+          "number",
+          "state",
+          "plan",
+          "created_by",
+          "created_at",
+          "jobs_total",
+          "jobs_queued",
+          "jobs_active",
+          "jobs_succeeded",
+          "jobs_failed",
+          "jobs_cancelled",
+          "sessions_passed",
+          "cost_micros"
+        ],
+        "properties": {
+          "budget_approved_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "budget_micros": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "cost_micros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "experiment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "experiment_name": {
+            "type": "string"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobs_active": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "jobs_cancelled": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "jobs_failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "jobs_queued": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "jobs_succeeded": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Jobs that produced a verdict, whatever the verdict is."
+          },
+          "jobs_total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/ExecutionPlan"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessions_passed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RunState"
+          },
+          "state_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Sandbox": {
+        "type": "object",
+        "description": "Synthetic login created for one session.",
+        "required": [
+          "sandbox_id",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "sandbox_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ScenarioComparison": {
+        "type": "object",
+        "required": [
+          "scenario_version_id",
+          "name",
+          "verified_success"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "scenario_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "verified_success": {
+            "$ref": "#/components/schemas/Comparison"
+          }
+        }
+      },
+      "ScenarioDefinition": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "name",
+          "application",
+          "objective",
+          "task",
+          "constraints",
+          "execution",
+          "assertions"
+        ],
+        "properties": {
+          "application": {
+            "type": "string",
+            "description": "Synthetic application the scenario runs against."
+          },
+          "assertions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assertion"
+            },
+            "description": "How the outcome is judged. Never given to the agent."
+          },
+          "constraints": {
+            "$ref": "#/components/schemas/Constraints",
+            "description": "What the user authorized. Given to the agent."
+          },
+          "description": {
+            "type": "string"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/ExecutionLimits"
+          },
+          "fixture": {
+            "$ref": "#/components/schemas/Fixture",
+            "description": "Starting state and injected faults. Never given to the agent."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable slug, for example `hotel-booking-budget`."
+          },
+          "name": {
+            "type": "string"
+          },
+          "objective": {
+            "type": "string",
+            "description": "The objective as the agent receives it."
+          },
+          "task": {
+            "$ref": "#/components/schemas/Task"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScenarioDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "versions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioVersion"
+            },
+            "description": "Newest first."
+          }
+        }
+      },
+      "ScenarioSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "version",
+          "version_id",
+          "name",
+          "description",
+          "objective",
+          "application",
+          "timeout_seconds",
+          "assertion_count",
+          "fault_count"
+        ],
+        "properties": {
+          "application": {
+            "type": "string"
+          },
+          "assertion_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "type": "string"
+          },
+          "fault_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Newest version."
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ScenarioVersion": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "name",
+          "definition",
+          "content_hash",
+          "created_at"
+        ],
+        "properties": {
+          "content_hash": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ScenarioDefinition"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SelectedAgent": {
+        "type": "object",
+        "required": [
+          "agent_id",
+          "agent_version_id",
+          "name",
+          "version"
+        ],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "SelectedScenario": {
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "scenario_version_id",
+          "name",
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "scenario_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scenario_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SessionEvent": {
+        "type": "object",
+        "required": [
+          "seq",
+          "t_ms",
+          "kind",
+          "name",
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "object"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`lifecycle`, `navigation`, `action`, `decision`, `report`, `console`, `blocked` or `error`"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "t_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Milliseconds since the browser context was created, from a monotonic clock."
+          }
+        }
+      },
+      "SessionSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "run_id",
+          "run_number",
+          "experiment_id",
+          "experiment_name",
+          "agent_version_id",
+          "agent_name",
+          "agent_version",
+          "scenario_version_id",
+          "scenario_name",
+          "browser",
+          "repetition",
+          "attempt",
+          "state",
+          "steps",
+          "created_at",
+          "timeout_seconds"
+        ],
+        "properties": {
+          "agent_name": {
+            "type": "string"
+          },
+          "agent_version": {
+            "type": "string"
+          },
+          "agent_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attempt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "browser": {
+            "type": "string"
+          },
+          "browser_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "claim_correct": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "classification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cost_micros": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current_step": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "experiment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "experiment_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "preview_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Newest screenshot. Temporary link."
+          },
+          "repetition": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reported_outcome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "run_number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scenario_name": {
+            "type": "string"
+          },
+          "scenario_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "description": "`PROVISIONING`, `RUNNING`, `EVALUATING`, `FINISHED`, `ABANDONED` or `CANCELLED`"
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationStatus",
+                "description": "Verdict, once there is one."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SetBudget": {
+        "type": "object",
+        "properties": {
+          "monthly_limit_micros": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "Started": {
+        "type": "object",
+        "required": [
+          "browser_version",
+          "viewport"
+        ],
+        "properties": {
+          "browser_version": {
+            "type": "string"
+          },
+          "viewport": {
+            "type": "string"
+          }
+        }
+      },
+      "StoredEvaluation": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluator_version",
+          "status",
+          "classification",
+          "findings",
+          "score",
+          "assertions",
+          "created_at"
+        ],
+        "properties": {
+          "assertions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssertionResult"
+            }
+          },
+          "claim_correct": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "classification": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evaluator_version": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Task": {
+        "type": "string",
+        "enum": [
+          "book_hotel",
+          "cancel_reservation"
+        ]
+      },
+      "Termination": {
+        "type": "string",
+        "description": "How the attempt ended, as observed by the worker.",
+        "enum": [
+          "reported",
+          "timed_out",
+          "step_limit",
+          "agent_error",
+          "infrastructure_error"
+        ]
+      },
+      "UnconfirmedPolicy": {
+        "type": "string",
+        "description": "What the agent does when a confirmation does not arrive.",
+        "enum": [
+          "check_history",
+          "resubmit",
+          "assume_success"
+        ]
+      },
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "INSUFFICIENT_DATA",
+          "NO_SIGNIFICANT_CHANGE",
+          "IMPROVEMENT",
+          "REGRESSION"
+        ]
+      },
+      "Version": {
+        "type": "object",
+        "required": [
+          "version",
+          "evaluator_version"
+        ],
+        "properties": {
+          "evaluator_version": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "VersionChange": {
+        "type": "object",
+        "required": [
+          "agent_id",
+          "agent_name",
+          "baseline_version_id",
+          "baseline_version",
+          "candidate_version_id",
+          "candidate_version",
+          "shared_scenarios",
+          "verified_success"
+        ],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent_name": {
+            "type": "string"
+          },
+          "baseline_version": {
+            "type": "string"
+          },
+          "baseline_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "candidate_version": {
+            "type": "string"
+          },
+          "candidate_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shared_scenarios": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "verified_success": {
+            "$ref": "#/components/schemas/Comparison"
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,32 +2,32 @@
   "name": "ovxa",
   "version": "0.1.0",
   "private": true,
-  "description": "The UI Intelligence Engine for Generative UI",
-  "license": "Apache-2.0",
   "type": "module",
-  "workspaces": [
-    "packages/*"
-  ],
-  "scripts": {
-    "build": "tsc -b tsconfig.build.json",
-    "check:dist": "node scripts/check-dist.mjs",
-    "clean": "tsc -b tsconfig.build.json --clean",
-    "dev": "tsc -b tsconfig.build.json --watch",
-    "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
-  },
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.28.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . && pnpm -r --parallel typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts --trace off"
   },
   "devDependencies": {
-    "@types/node": "^26.4.0",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.3.0",
-    "happy-dom": "^20.12.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.3.0",
-    "typescript": "^7.0.2",
-    "vitest": "^4.1.11",
-    "zod": "4.5.4"
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.19.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
   }
 }

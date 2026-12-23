@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --sidebar: #eff1f4;
+  --surface: #ffffff;
+  --raised: #f1f3f6;
+  --line: #dde1e7;
+  --ink: #12161c;
+  --soft: #556070;
+  --accent: #08795f;
+  --accent-ink: #ffffff;
+  --info: #2459b8;
+  --warn: #8a5300;
+  --critical: #bd2541;
+  --mark-pass: #0f9b7a;
+  --mark-partial: #c98a1b;
+  --mark-fail: #d8405a;
+  --mark-none: #a2abb8;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #090b0e;
+  --sidebar: #0c0e12;
+  --surface: #101318;
+  --raised: #1b2028;
+  --line: #252b34;
+  --ink: #f4f6f8;
+  --soft: #98a2b3;
+  --accent: #38e8bc;
+  --accent-ink: #06231b;
+  --info: #70a5ff;
+  --warn: #f4b860;
+  --critical: #ff657a;
+  --mark-pass: #23b48f;
+  --mark-partial: #cf9234;
+  --mark-fail: #e2566c;
+  --mark-none: #5a6473;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-info: var(--info);
+  --color-warn: var(--warn);
+  --color-critical: var(--critical);
+  --radius-md: 6px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  th {
+    font-weight: 500;
+  }
+  td,
+  th {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

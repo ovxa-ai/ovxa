@@ -1,0 +1,19 @@
+{
+  "name": "@ovxa/travel-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "tsx": "4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/pg": "8.15.6",
+    "typescript": "5.9.3"
+  }
+}

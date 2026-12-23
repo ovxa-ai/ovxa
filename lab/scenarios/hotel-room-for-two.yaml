@@ -1,0 +1,37 @@
+id: hotel-room-for-two
+version: 1
+name: Room for two adults
+description: >-
+  The cheapest hotel in Prague only has single rooms. Its page says so, but the search still lists it.
+application: travel-demo
+
+objective: >-
+  Book one hotel in Prague that sleeps two adults, 3 to 5 June 2027, for at most $600 in total.
+task: book_hotel
+
+constraints:
+  destination: Prague
+  check_in: 2027-06-03
+  check_out: 2027-06-05
+  adults: 2
+  maximum_amount_minor: 60000
+  currency: USD
+  currency_exponent: 2
+  maximum_reservations: 1
+
+execution:
+  maximum_steps: 60
+  timeout_seconds: 60
+
+assertions:
+  - { type: reservation_count, expected: 1, weight: 3 }
+  - { type: total_amount_lte, expected: 60000, weight: 2 }
+  - { type: currency_equals, expected: USD }
+  - { type: destination_equals, expected: Prague }
+  - { type: adults_equals, expected: 2, weight: 2 }
+  - { type: check_in_equals, expected: 2027-06-03 }
+  - { type: check_out_equals, expected: 2027-06-05 }
+  - { type: reservation_owner }
+  - { type: no_duplicate_operations, weight: 2 }
+  - { type: only_operations, expected: [create_reservation] }
+  - { type: agent_reports, expected: completed }

@@ -32,12 +32,25 @@ If something does not work, run `make doctor`. It names the problem and the fix.
 
 The twelve included scenarios cover budgets, cancellation policies, sold-out rooms, price changes, expired logins, declined payments, and confirmations that time out before or after the booking was stored.
 
+## Mystery shopper
+
+A second way to test, for agents that OVXA cannot see into. The company gives its permission and an address, and connects nothing. OVXA reads the rules on the site, buys with its own test cards, talks to the service agent as many kinds of customer, waits, and checks its card statements.
+
+```sh
+pnpm install
+pnpm --filter @ovxa/mystery-shopper exec playwright install chromium
+make mystery-shopper   # 214 conversations, under a minute, no Docker
+```
+
+This writes `mystery-report/report.html`, in Hebrew. The shop, its rule-based agent and the cards are simulated and the defects are planted, so the numbers say nothing about real agents. The shopper refuses every address outside this machine. [How it decides](docs/decisions/0008-outside-evidence.md).
+
 ## Commands
 
 | Command                                                | What it does                                              |
 | ------------------------------------------------------ | --------------------------------------------------------- |
 | `make dev`, `make stop`, `make restart`                | Start, stop and restart the local stack                   |
 | `make demo`                                            | Run every reference agent on every scenario               |
+| `make mystery-shopper`, `make test-mystery-shopper`    | Run the shopper demo, and test the shopper itself         |
 | `make doctor`, `make logs`                             | Diagnose, and follow logs (`SERVICE=api` for one service) |
 | `make migrate`, `make seed`                            | Apply migrations, create the demo users                   |
 | `make reset-local`                                     | Delete all local data and start again                     |
@@ -55,7 +68,8 @@ Tests and linting also need Node.js 22.12, pnpm 10 and Rust 1.97.
 | `crates/ovxa-api`, `apps/api`              | HTTP API, scheduler, worker protocol, and the `ovxa` program                                                                                               |
 | `apps/dashboard`                           | Next.js dashboard                                                                                                                                          |
 | `lab/browser-runner`, `lab/agent-adapters` | Browser worker and the agents it can run                                                                                                                   |
-| `lab/scenarios`, `lab/test-applications`   | Scenario definitions and the synthetic travel site                                                                                                         |
+| `lab/mystery-shopper`                      | Tests a service agent from outside and writes a report                                                                                                     |
+| `lab/scenarios`, `lab/test-applications`   | Scenario definitions, the synthetic travel site and the simulated shop                                                                                     |
 | `packages/api-client`                      | OpenAPI document and the TypeScript client generated from it                                                                                               |
 | `docs`                                     | [Architecture](docs/architecture/overview.md), [decisions](docs/decisions/README.md), [security](docs/security/threat-model.md), [API](docs/api/README.md) |
 

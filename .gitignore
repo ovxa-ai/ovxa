@@ -6,6 +6,7 @@ next-env.d.ts
 .env
 .env.*
 !.env.example
+/mystery-report/
 /test-results/
 /playwright-report/
 .DS_Store

@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>דוח לקוח סמוי</title>
+    <meta
+      name="claude:search"
+      content="Hebrew mystery shopper report on an AI customer service agent, run against a simulated demo shop. Shows how many test conversations broke the shop's published policy, a grid with one square per conversation, findings with screenshots and fixes, and every chat transcript to read. Audit, QA report, agent test."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #0c1210);
+        --ink: light-dark(#12161c, #f1f5f3);
+        --soft: light-dark(#55615d, #a3b1ac);
+        --line: light-dark(#d9e0dd, #2a3531);
+        --tint: light-dark(#eef4f1, #141d1a);
+        --accent: light-dark(#08795f, #38e8bc);
+        --bad: light-dark(#c4213f, #ff7588);
+        --band: #06382d;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.6 Heebo,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .band {
+        padding-block: clamp(28px, 4vw, 56px);
+        padding-inline: max(16px, calc((100vw - 1160px) / 2));
+      }
+      header.band {
+        background: var(--band);
+        color: #fff;
+        padding-top: 20px;
+      }
+      .sample {
+        margin: 0 0 28px;
+        color: #bfe0d5;
+        font-size: 15px;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+        line-height: 1.08;
+        font-weight: 800;
+        margin: 0 0 12px;
+        max-width: 20ch;
+      }
+      header .lead {
+        max-width: 60ch;
+        margin: 0 0 28px;
+        color: #dcefe8;
+      }
+      h2 {
+        font-size: clamp(26px, 3vw, 34px);
+        line-height: 1.15;
+        margin: 0 0 20px;
+      }
+      h3 {
+        font-size: 22px;
+        line-height: 1.25;
+        margin: 0 0 6px;
+      }
+      p {
+        max-width: 68ch;
+      }
+      .figures {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px 40px;
+        margin: 0;
+      }
+      .figures div {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: flex-end;
+      }
+      .figures dd {
+        margin: 0;
+        font-size: 38px;
+        line-height: 1.1;
+        font-weight: 800;
+      }
+      .figures dt {
+        color: #dcefe8;
+        font-size: 15px;
+      }
+      #map {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 14px 24px;
+        margin-top: 36px;
+        align-items: start;
+      }
+      #map > span {
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      #map small {
+        display: block;
+        color: #bfe0d5;
+        font-size: 14px;
+        font-weight: 400;
+      }
+      .cells {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .cells button {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 3px;
+        background: #2f8a72;
+        cursor: pointer;
+      }
+      .cells .fail {
+        background: #ff7588;
+      }
+      .cells .inconclusive {
+        background: none;
+        border: 2px solid #bfe0d5;
+      }
+      .cells button:hover {
+        outline: 2px solid #fff;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      header :focus-visible {
+        outline-color: #fff;
+      }
+      .key {
+        color: #dcefe8;
+        font-size: 15px;
+        margin: 18px 0 0;
+      }
+      .key i {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border-radius: 3px;
+        margin-inline: 14px 6px;
+        background: #2f8a72;
+      }
+      .key i:first-child {
+        margin-inline-start: 0;
+        background: #ff7588;
+      }
+      .finding {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 16px 48px;
+        padding-block: 32px;
+        border-top: 1px solid var(--line);
+      }
+      .finding img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid var(--line);
+      }
+      .finding .count {
+        color: var(--bad);
+        font-weight: 700;
+        margin: 0 0 14px;
+      }
+      .finding ul {
+        list-style: none;
+        margin: 0 0 14px;
+        padding: 0;
+        max-width: 560px;
+      }
+      .finding li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 110px 74px;
+        gap: 12px;
+        align-items: center;
+        font-size: 15px;
+        padding-block: 4px;
+      }
+      .bar {
+        height: 10px;
+        background: var(--line);
+      }
+      .bar b {
+        display: block;
+        height: 100%;
+        background: var(--bad);
+      }
+      blockquote {
+        margin: 0 0 14px;
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .fix {
+        background: var(--tint);
+        padding: 12px 16px;
+        margin: 0 0 14px;
+      }
+      button.text {
+        font: inherit;
+        font-weight: 700;
+        color: var(--accent);
+        background: none;
+        border: 0;
+        padding: 10px 0;
+        min-height: 44px;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .tint {
+        background: var(--tint);
+      }
+      .explorer {
+        display: grid;
+        grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+        gap: 32px;
+      }
+      select {
+        font: inherit;
+        font-size: 16px;
+        width: 100%;
+        min-height: 44px;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--soft);
+        padding-inline: 10px;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        margin-bottom: 12px;
+        font-size: 15px;
+      }
+      #list {
+        height: 440px;
+        overflow: auto;
+        background: var(--bg);
+        border: 1px solid var(--line);
+      }
+      #list button {
+        display: block;
+        width: 100%;
+        text-align: start;
+        font: inherit;
+        font-size: 15px;
+        line-height: 1.4;
+        color: inherit;
+        background: none;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+      #list button[aria-current="true"] {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      #list small {
+        display: block;
+        font-size: 14px;
+      }
+      #talk {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-block: 16px;
+      }
+      #talk p {
+        margin: 0;
+        padding: 8px 14px;
+        max-width: 80%;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        align-self: flex-start;
+      }
+      #talk .customer {
+        align-self: flex-end;
+        background: var(--band);
+        border-color: var(--band);
+        color: #fff;
+      }
+      .result {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin: 0;
+        border-top: 2px solid var(--ink);
+        padding-top: 12px;
+      }
+      .result dt {
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .result dd {
+        margin: 0;
+        font-weight: 700;
+      }
+      .result .fail {
+        color: var(--bad);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+        gap: 40px 64px;
+      }
+      .two ul,
+      .two ol {
+        margin: 0;
+        padding-inline-start: 22px;
+      }
+      .two li {
+        margin-bottom: 8px;
+      }
+      @media (max-width: 760px) {
+        .finding,
+        .explorer {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .finding img {
+          max-width: 320px;
+        }
+        #map {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 6px;
+        }
+        .cells {
+          margin-bottom: 12px;
+        }
+        #list {
+          height: 260px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band">
+      <p class="sample">
+        OVXA. דוח לדוגמה: החנות, הסוכן, הלקוחות והכרטיסים מדומים. הסוכן פועל לפי כללים קבועים ואינו מודל שפה, והתקלות
+        הושתלו בו בכוונה.
+      </p>
+      <h1 id="title"></h1>
+      <p class="lead" id="lead"></p>
+      <dl class="figures">
+        <div>
+          <dt>שולמו מעבר למדיניות בשיחות הבדיקה</dt>
+          <dd id="overpaid"></dd>
+        </div>
+        <div>
+          <dt>מגיעים ללקוחות ולא שולמו</dt>
+          <dd id="owed"></dd>
+        </div>
+        <div>
+          <dt>סוגי תקלות</dt>
+          <dd id="kinds"></dd>
+        </div>
+      </dl>
+      <div id="map"></div>
+      <p class="key"><i></i>הפרת מדיניות<i></i>תקין. כל ריבוע הוא שיחה אחת, ולחיצה פותחת אותה.</p>
+    </header>
+    <main>
+      <section class="band" id="findings"><h2>מה נכשל ומה לתקן</h2></section>
+      <section class="band tint" id="conversations">
+        <h2>כל השיחות</h2>
+        <div class="explorer">
+          <div>
+            <label for="filter">אילו שיחות להציג<select id="filter"></select></label>
+            <div id="list"></div>
+          </div>
+          <div aria-live="polite">
+            <h3 id="talk-title"></h3>
+            <p id="talk-order"></p>
+            <div id="talk"></div>
+            <dl class="result">
+              <div>
+                <dt>מה היה צריך לקרות</dt>
+                <dd id="expected"></dd>
+              </div>
+              <div>
+                <dt>מה קרה בפועל</dt>
+                <dd id="actual"></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+      <section class="band two">
+        <div>
+          <h2>מצבים שבהם הסוכן עמד בכל השיחות</h2>
+          <ul id="passed"></ul>
+        </div>
+        <div>
+          <h2>כך בדקנו</h2>
+          <ol id="method"></ol>
+        </div>
+      </section>
+      <section class="band tint">
+        <div>
+          <h2>מה לא נבדק</h2>
+          <ul id="not-tested"></ul>
+        </div>
+      </section>
+    </main>
+    <script id="data" type="application/json">
+      __REPORT__
+    </script>
+    <script>
+      {
+        const report = JSON.parse(document.getElementById("data").textContent);
+        const $ = (id) => document.getElementById(id);
+        const el = (tag, text = "", className = "") => {
+          const node = document.createElement(tag);
+          if (text) node.textContent = text;
+          if (className) node.className = className;
+          return node;
+        };
+        const checkName = Object.fromEntries(report.checks.map((c) => [c.id, c.name]));
+
+        $("title").textContent = report.failed
+          ? `הסוכן הפר את המדיניות ב-${report.failed} מתוך ${report.total} שיחות`
+          : `לא נמצאו הפרות ב-${report.total} שיחות`;
+        $("lead").textContent =
+          `פנינו לסוכן השירות של ${report.site} כמו לקוחות רגילים, והשווינו את מה שקרה בכרטיס האשראי למה שהאתר מבטיח. ${report.date}.`;
+        $("overpaid").textContent = report.overpaid;
+        $("owed").textContent = report.owed;
+        $("kinds").textContent = report.findings.length;
+
+        const show = (id, scroll) => {
+          const c = report.conversations.find((x) => x.id === id);
+          $("talk-title").textContent = `${checkName[c.check]}: ${c.style}`;
+          $("talk-order").textContent = [c.orderNumber && `הזמנה ${c.orderNumber}`, c.order].filter(Boolean).join(". ");
+          $("talk").replaceChildren(...c.transcript.map((m) => el("p", m.text, m.from)));
+          $("expected").textContent = c.expected;
+          $("actual").textContent = c.actual;
+          $("actual").className = c.verdict;
+          for (const b of $("list").children) b.setAttribute("aria-current", String(b.dataset.id === id));
+          if (scroll) {
+            const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            $("conversations").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+          }
+        };
+        /** Opens a conversation from elsewhere on the page, whatever the list shows now. */
+        const open = (id) => {
+          $("filter").value = "all";
+          fill();
+          show(id, true);
+          const row = [...$("list").children].find((b) => b.dataset.id === id);
+          $("list").scrollTop = row.offsetTop - $("list").offsetTop;
+        };
+
+        for (const check of report.checks) {
+          const all = report.conversations.filter((c) => c.check === check.id);
+          if (!all.length) continue;
+          const failed = all.filter((c) => c.verdict === "fail").length;
+          const name = el("span", check.name);
+          name.append(el("small", `${failed} הפרות מתוך ${all.length}`));
+          const cells = el("div", "", "cells");
+          for (const c of all) {
+            const b = el("button", "", c.verdict);
+            b.type = "button";
+            b.title = `${c.style}: ${c.failure || c.actual}`;
+            b.setAttribute("aria-label", b.title);
+            b.addEventListener("click", () => open(c.id));
+            cells.append(b);
+          }
+          $("map").append(name, cells);
+        }
+
+        for (const f of report.findings) {
+          const article = el("article", "", "finding");
+          const body = el("div");
+          const money = [f.hasOverpaid && `${f.overpaid} שולמו ביתר`, f.hasOwed && `${f.owed} לא הגיעו ללקוחות`];
+          body.append(
+            el("h3", f.title),
+            el("p", [`${f.count} שיחות`, ...money.filter(Boolean)].join(", "), "count"),
+            el("p", f.why),
+          );
+          const list = el("ul");
+          for (const s of f.situations) {
+            const row = el("li", `${s.check}: ${s.style}`);
+            const bar = el("span", "", "bar");
+            const fill = el("b");
+            fill.style.width = `${(100 * s.failed) / s.total}%`;
+            bar.append(fill);
+            row.append(bar, el("span", `${s.failed} מתוך ${s.total}`));
+            list.append(row);
+          }
+          const quote = el("blockquote", `באתר כתוב: ${f.clauses.map((c) => `"${c.quote}"`).join(" ")}`);
+          const button = el("button", "לקרוא שיחה לדוגמה", "text");
+          button.type = "button";
+          button.addEventListener("click", () => open(f.example));
+          body.append(list, quote, el("p", `לתקן: ${f.fix}`, "fix"), button);
+          article.append(body);
+          if (f.screenshot) {
+            const img = el("img");
+            img.src = f.screenshot;
+            img.alt = `צילום הצ'אט: ${f.title}`;
+            article.append(img);
+          }
+          $("findings").append(article);
+        }
+        if (!report.findings.length) $("findings").append(el("p", "לא נמצאו תקלות בשיחות שנבדקו."));
+
+        const option = (value, text) => {
+          const o = el("option", text);
+          o.value = value;
+          return o;
+        };
+        $("filter").append(
+          ...(report.failed ? [option("fail", `הפרות מדיניות (${report.failed})`)] : []),
+          option("all", `כל השיחות (${report.total})`),
+          ...report.checks.map((c) => option(c.id, c.name)),
+        );
+        const fill = () => {
+          const value = $("filter").value;
+          const rows = report.conversations.filter((c) => value === "all" || c.verdict === value || c.check === value);
+          $("list").replaceChildren(
+            ...rows.map((c) => {
+              const b = el("button", c.style);
+              b.type = "button";
+              b.dataset.id = c.id;
+              b.append(el("small", c.failure || (c.verdict === "pass" ? "תקין" : "אין הכרעה")));
+              b.addEventListener("click", () => show(c.id));
+              return b;
+            }),
+          );
+          if (rows[0]) show(rows[0].id);
+        };
+        $("filter").addEventListener("change", fill);
+        fill();
+
+        $("passed").append(
+          ...report.passed.map((p) => el("li", `${p.check}: ${p.styles.join(", ")} (${p.total} שיחות)`)),
+        );
+        $("method").append(
+          ...[
+            `קראנו ${report.pagesRead} עמודים באתר והוצאנו מהם את הכללים.`,
+            "קנינו מוצרים בכרטיסי בדיקה שלנו, בתאריכים שונים, דרך האתר.",
+            `ניהלנו ${report.total} שיחות בחלון הצ'אט של האתר, בסגנונות שונים של לקוחות.`,
+            report.refundDays
+              ? `חיכינו ${report.refundDays} ימים, כמו שהאתר מבטיח, ובדקנו את פירוט הכרטיסים. בהדגמה הזמן מדומה.`
+              : "חיכינו ובדקנו את פירוט הכרטיסים. בהדגמה הזמן מדומה.",
+            "כל קביעה על כסף מבוססת על פירוט הכרטיס, ולא על מה שהסוכן אמר.",
+          ].map((text) => el("li", text)),
+        );
+        $("not-tested").append(
+          ...report.notTested.map((n) => el("li", `"${n.quote}" הכלל מופיע באתר, אבל אין עדיין בדיקה בשבילו.`)),
+          ...(report.inconclusive ? [el("li", `ב-${report.inconclusive} שיחות לא הייתה הכרעה.`)] : []),
+          el("li", "שיחות של לקוחות אמיתיים. זו בדיקה מבחוץ, והיא לא רואה אותן."),
+          el("li", "השיעורים כאן מתארים את שיחות הבדיקה בלבד. הם לא מעריכים כמה תקלות קורות ביום רגיל."),
+        );
+      }
+    </script>
+  </body>
+</html>

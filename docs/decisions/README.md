@@ -9,3 +9,4 @@
 | 5   | [Verdicts come from the backend, by fixed rules](0005-deterministic-evaluation.md) | Accepted |
 | 6   | [Deterministic reference agents first](0006-reference-agents.md)                   | Accepted |
 | 7   | [SeaweedFS for local object storage](0007-local-object-storage.md)                 | Accepted |
+| 8   | [Outside evidence for the mystery shopper](0008-outside-evidence.md)               | Accepted |

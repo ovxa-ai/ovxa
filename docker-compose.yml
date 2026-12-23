@@ -91,7 +91,7 @@ services:
       OVXA_SIGNING_KEY: ${OVXA_SIGNING_KEY:?run make setup}
       OVXA_WORKER_TOKEN: ${OVXA_WORKER_TOKEN:?run make setup}
       OVXA_INSECURE_COOKIES: "true"
-      OVXA_TRAVEL_SITE_URL: http://travel:4100
+      OVXA_TRAVEL_SITE_URL: http://travel.test:4100
       OVXA_TRAVEL_CONTROL_URL: http://travel:4101
       TRAVEL_CONTROL_TOKEN: ${TRAVEL_CONTROL_TOKEN:?run make setup}
     ports: ["127.0.0.1:${OVXA_API_PORT:-4000}:4000"]
@@ -117,7 +117,12 @@ services:
       TRAVEL_DATABASE_URL: postgres://travel:${TRAVEL_DB_PASSWORD}@postgres:5432/ovxa_travel
       TRAVEL_CONTROL_TOKEN: ${TRAVEL_CONTROL_TOKEN}
     ports: ["127.0.0.1:${TRAVEL_PORT:-4100}:4100"]
-    networks: [control, execution]
+    networks:
+      control:
+      execution:
+        # The browsers' address of the site. WebKit refuses cookies from the plain
+        # name, because "travel" is a public top-level domain.
+        aliases: [travel.test]
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:
@@ -143,7 +148,7 @@ services:
     environment:
       OVXA_API_URL: http://api:4000
       OVXA_WORKER_TOKEN: ${OVXA_WORKER_TOKEN}
-      OVXA_WORKER_BROWSERS: ${OVXA_WORKER_BROWSERS:-chromium}
+      OVXA_WORKER_BROWSERS: ${OVXA_WORKER_BROWSERS:-chromium,firefox,webkit}
       OVXA_WORKER_CAPACITY: ${OVXA_WORKER_CAPACITY:-2}
     # Only this network, which has no route to the internet.
     networks: [execution]

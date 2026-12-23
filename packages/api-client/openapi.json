@@ -4750,6 +4750,7 @@
           "cost_micros",
           "live_workers",
           "worker_capacity",
+          "available_browsers",
           "daily"
         ],
         "properties": {
@@ -4764,6 +4765,13 @@
           "authorization_violations": {
             "type": "integer",
             "format": "int64"
+          },
+          "available_browsers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Browsers that live workers offer. Sessions in any other browser wait."
           },
           "cost_micros": {
             "type": "integer",

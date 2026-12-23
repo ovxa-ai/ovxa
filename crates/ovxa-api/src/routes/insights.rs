@@ -57,6 +57,8 @@ struct Overview {
     /// Workers seen in the last 30 seconds.
     live_workers: i64,
     worker_capacity: i64,
+    /// Browsers that live workers offer. Sessions in any other browser wait.
+    available_browsers: Vec<String>,
     #[sqlx(skip)]
     daily: Vec<DailyVerdicts>,
 }
@@ -95,7 +97,8 @@ async fn overview(
                 count(*) FILTER (WHERE status = 'INFRASTRUCTURE_ERROR') AS infrastructure_errors,
                 coalesce(sum(micros), 0)::bigint AS cost_micros,
                 (SELECT count(*) FROM workers WHERE last_seen_at > now() - interval '30 seconds') AS live_workers,
-                (SELECT coalesce(sum(capacity), 0) FROM workers WHERE last_seen_at > now() - interval '30 seconds') AS worker_capacity
+                (SELECT coalesce(sum(capacity), 0) FROM workers WHERE last_seen_at > now() - interval '30 seconds') AS worker_capacity,
+                ARRAY(SELECT DISTINCT unnest(browsers) FROM workers WHERE last_seen_at > now() - interval '30 seconds' ORDER BY 1) AS available_browsers
          FROM facts",
     ]))
     .bind(period.days())

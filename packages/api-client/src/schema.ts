@@ -1634,6 +1634,8 @@ export interface components {
             active_sessions: number;
             /** Format: int64 */
             authorization_violations: number;
+            /** @description Browsers that live workers offer. Sessions in any other browser wait. */
+            available_browsers: string[];
             /**
              * Format: int64
              * @description Estimated.

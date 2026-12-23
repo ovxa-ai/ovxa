@@ -93,7 +93,13 @@ pub fn compare(baseline: Proportion, candidate: Proportion) -> Comparison {
     } else {
         Verdict::NoSignificantChange
     };
-    Comparison { baseline, candidate, difference: Some(difference), interval: Some(Interval { low, high }), verdict }
+    Comparison {
+        baseline,
+        candidate,
+        difference: Some(difference),
+        interval: Some(Interval { low, high }),
+        verdict,
+    }
 }
 
 #[cfg(test)]

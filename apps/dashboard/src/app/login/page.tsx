@@ -2,9 +2,10 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import { Logo } from "@/components/logo";
 import { Button, Field, INPUT } from "@/components/ui";
+import { text } from "@/lib/form";
 import { api, ApiError, errorMessage, forgetOrganization, unwrap } from "@/lib/api";
 
 export default function LoginPage() {
@@ -18,10 +19,10 @@ export default function LoginPage() {
       router.replace("/");
     },
   });
-  const submit = (event: FormEvent<HTMLFormElement>): void => {
+  const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    signIn.mutate({ email: String(form.get("email")), password: String(form.get("password")) });
+    signIn.mutate({ email: text(form, "email"), password: text(form, "password") });
   };
   const refused = signIn.error instanceof ApiError && signIn.error.status === 401;
   return (
@@ -35,7 +36,9 @@ export default function LoginPage() {
           </Field>
           <Field
             label="Password"
-            error={signIn.error ? (refused ? "The email or password is incorrect." : errorMessage(signIn.error)) : undefined}
+            error={
+              signIn.error ? (refused ? "The email or password is incorrect." : errorMessage(signIn.error)) : undefined
+            }
           >
             <input className={INPUT} name="password" type="password" autoComplete="current-password" required />
           </Field>

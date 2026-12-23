@@ -172,7 +172,10 @@ async fn list_experiments(
 /// Validates a design against the tenant's data and computes its plan.
 async fn plan(connection: &mut PgConnection, design: &Design) -> ApiResult<ExecutionPlan> {
     let distinct = |ids: &[Uuid]| ids.iter().collect::<std::collections::BTreeSet<_>>().len() == ids.len();
-    if design.agent_version_ids.is_empty() || design.scenario_version_ids.is_empty() || design.browsers.is_empty() {
+    if design.agent_version_ids.is_empty()
+        || design.scenario_version_ids.is_empty()
+        || design.browsers.is_empty()
+    {
         return Err(ApiError::invalid("Select at least one agent version, scenario and browser."));
     }
     if design.agent_version_ids.len() > 50 || design.scenario_version_ids.len() > 100 {
@@ -204,7 +207,8 @@ async fn plan(connection: &mut PgConnection, design: &Design) -> ApiResult<Execu
     .bind(&design.scenario_version_ids)
     .fetch_all(&mut *connection)
     .await?;
-    if agents != design.agent_version_ids.len() as i64 || timeouts.len() != design.scenario_version_ids.len() {
+    if agents != design.agent_version_ids.len() as i64 || timeouts.len() != design.scenario_version_ids.len()
+    {
         return Err(ApiError::invalid("A selected agent version or scenario does not exist."));
     }
     let (prices, _) = compute_prices(connection).await?;
@@ -299,7 +303,9 @@ async fn insert_experiment(
     .fetch_one(&mut *connection)
     .await?;
     if foreign {
-        return Err(ApiError::invalid("A selected scenario targets a different application than the environment."));
+        return Err(ApiError::invalid(
+            "A selected scenario targets a different application than the environment.",
+        ));
     }
     let id = Uuid::now_v7();
     sqlx::query(
@@ -380,11 +386,12 @@ async fn load(connection: &mut PgConnection, id: Uuid) -> ApiResult<ExperimentDe
     .bind(id)
     .fetch_all(&mut *connection)
     .await?;
-    let run_ids: Vec<Uuid> =
-        sqlx::query_scalar("SELECT id FROM experiment_runs WHERE experiment_id = $1 ORDER BY number DESC LIMIT 50")
-            .bind(id)
-            .fetch_all(&mut *connection)
-            .await?;
+    let run_ids: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM experiment_runs WHERE experiment_id = $1 ORDER BY number DESC LIMIT 50",
+    )
+    .bind(id)
+    .fetch_all(&mut *connection)
+    .await?;
     let mut runs = Vec::with_capacity(run_ids.len());
     for run in run_ids {
         runs.push(load_run(connection, run).await?);
@@ -477,7 +484,8 @@ async fn run_experiment(
     if over_budget && !body.approve_over_budget {
         return Err(ApiError::Conflict {
             code: "BUDGET_APPROVAL_REQUIRED",
-            message: "The upper cost estimate exceeds a budget. An owner or administrator has to approve it.".into(),
+            message: "The upper cost estimate exceeds a budget. An owner or administrator has to approve it."
+                .into(),
             details: Some(json!(experiment.exceeded_budgets)),
         });
     }
@@ -522,13 +530,15 @@ async fn run_experiment(
     .execute(&mut *tx)
     .await?;
     if let Some(key) = key {
-        sqlx::query("INSERT INTO idempotency_keys (org_id, key, request_hash, resource_id) VALUES ($1, $2, $3, $4)")
-            .bind(principal.org_id)
-            .bind(key)
-            .bind(&request_hash)
-            .bind(run)
-            .execute(&mut *tx)
-            .await?;
+        sqlx::query(
+            "INSERT INTO idempotency_keys (org_id, key, request_hash, resource_id) VALUES ($1, $2, $3, $4)",
+        )
+        .bind(principal.org_id)
+        .bind(key)
+        .bind(&request_hash)
+        .bind(run)
+        .execute(&mut *tx)
+        .await?;
     }
     let metadata = json!({
         "experiment_id": id,
@@ -591,10 +601,11 @@ async fn archive_experiment(
 ) -> ApiResult<StatusCode> {
     principal.require(Permission::Execute)?;
     let mut tx = state.db.tenant(principal.org_id).await?;
-    let result = sqlx::query("UPDATE experiments SET archived_at = coalesce(archived_at, now()) WHERE id = $1")
-        .bind(id)
-        .execute(&mut *tx)
-        .await?;
+    let result =
+        sqlx::query("UPDATE experiments SET archived_at = coalesce(archived_at, now()) WHERE id = $1")
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
     if result.rows_affected() == 0 {
         return Err(ApiError::NotFound("Experiment"));
     }

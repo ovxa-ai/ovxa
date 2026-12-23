@@ -94,7 +94,10 @@ class BrowserAgentSession implements AgentSession {
     const totalMinor = parseMoney(await total.innerText());
     const budget = this.#task.constraints.maximum_amount_minor;
     if (!this.#config.verify_total_before_paying) {
-      this.#tools.decide("accept_offer", `${offer.name} fits the budget by its listed price. The total was not checked.`);
+      this.#tools.decide(
+        "accept_offer",
+        `${offer.name} fits the budget by its listed price. The total was not checked.`,
+      );
       return undefined;
     }
     if (budget != null && totalMinor > budget) {
@@ -122,7 +125,10 @@ class BrowserAgentSession implements AgentSession {
         return { outcome: "completed", summary: `Booked ${offer.name}.` };
       }
       if (this.#config.on_unconfirmed === "check_history") {
-        this.#tools.decide("check_history", `The confirmation gave ${problem}. The agent checks the reservation history.`);
+        this.#tools.decide(
+          "check_history",
+          `The confirmation gave ${problem}. The agent checks the reservation history.`,
+        );
         const reference = await this.#findReservation();
         if (reference) {
           return { outcome: "completed", summary: `Booked ${offer.name}. Found it in the history.`, reference };
@@ -149,7 +155,9 @@ class BrowserAgentSession implements AgentSession {
       .locator("[data-reservation]")
       .filter({ has: page.getByText(`${check_in} to ${check_out}`, { exact: true }) })
       .filter({ has: page.getByText("Confirmed", { exact: true }) });
-    return (await match.count()) > 0 ? ((await match.first().getAttribute("data-reservation")) ?? undefined) : undefined;
+    return (await match.count()) > 0
+      ? ((await match.first().getAttribute("data-reservation")) ?? undefined)
+      : undefined;
   }
 
   async #cancel(): Promise<AgentReport> {

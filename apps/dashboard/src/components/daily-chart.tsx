@@ -43,7 +43,11 @@ export function DailyChart({ days }: { days: Day[] }) {
             </li>
           ))}
         </ul>
-        <button type="button" className="text-xs text-soft underline-offset-4 hover:underline" onClick={() => setAsTable(!asTable)}>
+        <button
+          type="button"
+          className="text-xs text-soft underline-offset-4 hover:underline"
+          onClick={() => setAsTable(!asTable)}
+        >
           {asTable ? "Show chart" : "Show table"}
         </button>
       </div>
@@ -75,7 +79,9 @@ export function DailyChart({ days }: { days: Day[] }) {
           <div className="relative h-44">
             {[0, 1, 2].map((i) => (
               <div key={i} className="absolute inset-x-0 border-t" style={{ bottom: `${i * 50}%` }}>
-                <span className="absolute -top-2 right-full mr-2 text-xs leading-4 text-soft tabular-nums">{(i * step).toLocaleString("en-US")}</span>
+                <span className="absolute -top-2 right-full mr-2 text-xs leading-4 text-soft tabular-nums">
+                  {(i * step).toLocaleString("en-US")}
+                </span>
               </div>
             ))}
             <div className="absolute inset-0 flex" onPointerLeave={() => setActive(null)}>
@@ -108,7 +114,11 @@ export function DailyChart({ days }: { days: Day[] }) {
             {shown && active !== null && (
               <div
                 className="pointer-events-none absolute -top-2 z-10 w-36 rounded-md border bg-raised px-2.5 py-2 text-xs shadow-lg"
-                style={active < days.length / 2 ? { left: `${((active + 1) / days.length) * 100}%` } : { right: `${(1 - active / days.length) * 100}%` }}
+                style={
+                  active < days.length / 2
+                    ? { left: `${((active + 1) / days.length) * 100}%` }
+                    : { right: `${(1 - active / days.length) * 100}%` }
+                }
               >
                 <p className="mb-1 font-medium">{dayLabel(shown.day)}</p>
                 {used.map((s) => (

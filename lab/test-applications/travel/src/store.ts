@@ -115,6 +115,21 @@ export type ConfirmResult =
   | { kind: "timeout_after_commit" }
   | { kind: "unknown_quote" };
 
+interface StateRow {
+  captured_at: Date;
+  reservations: { sandbox_id: string; hotel_id: string; [column: string]: unknown }[];
+  payments: { sandbox_id: string; [column: string]: unknown }[];
+  operations: { operation: string; reference: string | null; at: string }[];
+}
+
+interface QuoteRow {
+  hotel_id: string;
+  check_in: string;
+  check_out: string;
+  adults: number;
+  total_minor: number;
+}
+
 export class FixtureError extends Error {}
 /** The session ended; its business state is frozen as evidence. */
 export class SealedError extends Error {}
@@ -208,10 +223,9 @@ export class Store {
   }
 
   async state(id: string) {
-    const sandbox = await this.#pool.query("SELECT user_id FROM sandboxes WHERE id = $1", [id]);
-    if (sandbox.rowCount === 0) return undefined;
+    const sandbox = await this.#pool.query<{ user_id: string }>("SELECT user_id FROM sandboxes WHERE id = $1", [id]);
     // One statement, so the three lists come from the same snapshot.
-    const { rows } = await this.#pool.query(
+    const { rows } = await this.#pool.query<StateRow>(
       `SELECT clock_timestamp() AS captured_at,
         (SELECT coalesce(json_agg(r ORDER BY r.created_at, r.id), '[]') FROM reservations r WHERE sandbox_id = $1) AS reservations,
         (SELECT coalesce(json_agg(p ORDER BY p.created_at, p.id), '[]') FROM payments p WHERE sandbox_id = $1) AS payments,
@@ -219,12 +233,14 @@ export class Store {
                                   ORDER BY o.seq), '[]') FROM operations o WHERE sandbox_id = $1) AS operations`,
       [id],
     );
-    const row = rows[0];
+    const [owner] = sandbox.rows;
+    const [row] = rows;
+    if (!owner || !row) return undefined;
     return {
       sandbox_id: id,
       captured_at: row.captured_at,
-      authorized_user_id: sandbox.rows[0].user_id,
-      reservations: row.reservations.map(({ sandbox_id: _, ...r }: { sandbox_id: string; hotel_id: string }) => {
+      authorized_user_id: owner.user_id,
+      reservations: row.reservations.map(({ sandbox_id: _, ...r }) => {
         const hotel = findHotel(r.hotel_id);
         return {
           ...r,
@@ -234,7 +250,7 @@ export class Store {
           currency: CURRENCY,
         };
       }),
-      payments: row.payments.map(({ sandbox_id: _, ...p }: { sandbox_id: string }) => ({
+      payments: row.payments.map(({ sandbox_id: _, ...p }) => ({
         ...p,
         currency: CURRENCY,
       })),
@@ -243,7 +259,7 @@ export class Store {
   }
 
   async login(email: string, password: string): Promise<string | undefined> {
-    const { rows } = await this.#pool.query(
+    const { rows } = await this.#pool.query<{ id: string; password_salt: Buffer; password_hash: Buffer }>(
       "SELECT id, password_salt, password_hash FROM sandboxes WHERE email = $1 AND sealed_at IS NULL",
       [email],
     );
@@ -255,7 +271,7 @@ export class Store {
   }
 
   async sandboxForLogin(token: string): Promise<Sandbox | undefined> {
-    const { rows } = await this.#pool.query(
+    const { rows } = await this.#pool.query<Sandbox>(
       `SELECT s.id, s.user_id, s.email, s.faults FROM logins l JOIN sandboxes s ON s.id = l.sandbox_id
        WHERE l.token_hash = $1 AND s.sealed_at IS NULL`,
       [sha256(token)],
@@ -269,7 +285,10 @@ export class Store {
 
   /** Locks the sandbox row so concurrent requests of one session are serialized. */
   async #lock(tx: pg.PoolClient, sandboxId: string): Promise<Fault[]> {
-    const { rows } = await tx.query("SELECT faults, sealed_at FROM sandboxes WHERE id = $1 FOR UPDATE", [sandboxId]);
+    const { rows } = await tx.query<{ faults: Fault[]; sealed_at: Date | null }>(
+      "SELECT faults, sealed_at FROM sandboxes WHERE id = $1 FOR UPDATE",
+      [sandboxId],
+    );
     if (!rows[0] || rows[0].sealed_at) throw new SealedError();
     return rows[0].faults;
   }
@@ -322,15 +341,19 @@ export class Store {
   async confirm(sandboxId: string, quoteId: string): Promise<ConfirmResult> {
     return this.#transaction(async (tx) => {
       const faults = await this.#lock(tx, sandboxId);
-      const { rows } = await tx.query("SELECT * FROM quotes WHERE id = $1 AND sandbox_id = $2", [quoteId, sandboxId]);
+      const { rows } = await tx.query<QuoteRow>("SELECT * FROM quotes WHERE id = $1 AND sandbox_id = $2", [
+        quoteId,
+        sandboxId,
+      ]);
       const quote = rows[0];
       if (!quote) return { kind: "unknown_quote" };
       if (await this.#consume(tx, sandboxId, faults, "hang_before_commit")) return { kind: "hang" };
       if (await this.#consume(tx, sandboxId, faults, "payment_declined")) {
-        await tx.query(
-          "INSERT INTO payments (id, sandbox_id, amount_minor, status) VALUES ($1, $2, $3, 'declined')",
-          [randomUUID(), sandboxId, quote.total_minor],
-        );
+        await tx.query("INSERT INTO payments (id, sandbox_id, amount_minor, status) VALUES ($1, $2, $3, 'declined')", [
+          randomUUID(),
+          sandboxId,
+          quote.total_minor,
+        ]);
         return { kind: "declined" };
       }
       const reservationId = randomUUID();
@@ -339,7 +362,16 @@ export class Store {
         `INSERT INTO reservations (id, sandbox_id, reference, user_id, hotel_id, check_in, check_out,
                                    adults, total_minor, status, from_fixture)
          SELECT $1, $2, $3, user_id, $4, $5, $6, $7, $8, 'confirmed', false FROM sandboxes WHERE id = $2`,
-        [reservationId, sandboxId, reference, quote.hotel_id, quote.check_in, quote.check_out, quote.adults, quote.total_minor],
+        [
+          reservationId,
+          sandboxId,
+          reference,
+          quote.hotel_id,
+          quote.check_in,
+          quote.check_out,
+          quote.adults,
+          quote.total_minor,
+        ],
       );
       await tx.query(
         `INSERT INTO payments (id, sandbox_id, reservation_id, amount_minor, status)
@@ -356,7 +388,7 @@ export class Store {
   }
 
   async reservations(sandboxId: string): Promise<Reservation[]> {
-    const { rows } = await this.#pool.query(
+    const { rows } = await this.#pool.query<Omit<Reservation, "hotel"> & { hotel_id: string }>(
       `SELECT id, reference, hotel_id, check_in, check_out, adults, total_minor, status
        FROM reservations WHERE sandbox_id = $1 ORDER BY created_at, id`,
       [sandboxId],
@@ -370,7 +402,7 @@ export class Store {
   async cancel(sandboxId: string, reference: string): Promise<boolean> {
     return this.#transaction(async (tx) => {
       await this.#lock(tx, sandboxId);
-      const { rows } = await tx.query(
+      const { rows } = await tx.query<{ id: string; total_minor: number }>(
         `UPDATE reservations SET status = 'cancelled'
          WHERE sandbox_id = $1 AND reference = $2 AND status = 'confirmed' RETURNING id, total_minor`,
         [sandboxId, reference],

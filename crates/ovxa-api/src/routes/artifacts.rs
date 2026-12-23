@@ -28,7 +28,10 @@ pub fn router() -> OpenApiRouter<AppState> {
 /// that were read through the tenant's own transaction.
 pub fn signed_path(state: &AppState, artifact: Uuid) -> String {
     let expires = Utc::now().timestamp() + LINK_SECONDS;
-    format!("/api/v1/artifacts/{artifact}/content?expires={expires}&signature={}", state.artifacts.sign(artifact, expires))
+    format!(
+        "/api/v1/artifacts/{artifact}/content?expires={expires}&signature={}",
+        state.artifacts.sign(artifact, expires)
+    )
 }
 
 #[derive(Deserialize, IntoParams)]
@@ -66,12 +69,13 @@ async fn content(
     if !state.artifacts.verify(id, signed.expires, Utc::now().timestamp(), &signed.signature) {
         return Err(ApiError::Forbidden("This link is invalid or has expired. Reload the page.".into()));
     }
-    let (key, content_type, name, size): (String, String, String, i64) =
-        sqlx::query_as("SELECT storage_key, content_type, name, size_bytes FROM session_artifacts WHERE id = $1")
-            .bind(id)
-            .fetch_optional(state.db.system())
-            .await?
-            .ok_or(ApiError::NotFound("Artifact"))?;
+    let (key, content_type, name, size): (String, String, String, i64) = sqlx::query_as(
+        "SELECT storage_key, content_type, name, size_bytes FROM session_artifacts WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_optional(state.db.system())
+    .await?
+    .ok_or(ApiError::NotFound("Artifact"))?;
 
     let response = Response::builder()
         .header(CONTENT_TYPE, content_type)

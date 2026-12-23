@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { Button, InlineError } from "./ui";
 
-export function ScenarioEditor({ initial, submit, pending, error, onSubmit }: {
+export function ScenarioEditor({
+  initial,
+  submit,
+  pending,
+  error,
+  onSubmit,
+}: {
   initial: string;
   submit: string;
   pending: boolean;
@@ -12,7 +18,13 @@ export function ScenarioEditor({ initial, submit, pending, error, onSubmit }: {
 }) {
   const [source, setSource] = useState(initial);
   return (
-    <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); onSubmit(source); }}>
+    <form
+      className="grid gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit(source);
+      }}
+    >
       <textarea
         aria-label="Scenario definition"
         className="h-[46vh] w-full resize-y rounded-md border bg-bg p-3 font-mono text-xs leading-5"
@@ -21,7 +33,9 @@ export function ScenarioEditor({ initial, submit, pending, error, onSubmit }: {
         onChange={(e) => setSource(e.target.value)}
       />
       <InlineError error={error} />
-      <Button type="submit" variant="primary" className="justify-self-end" disabled={pending}>{submit}</Button>
+      <Button type="submit" variant="primary" className="justify-self-end" disabled={pending}>
+        {submit}
+      </Button>
     </form>
   );
 }

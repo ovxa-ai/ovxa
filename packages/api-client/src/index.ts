@@ -23,9 +23,7 @@ export class ApiError extends Error {
 export const createApiClient = (options: ClientOptions) => createClient<paths>(options);
 
 /** Returns the data of a response or throws an `ApiError`. */
-export async function unwrap<T>(
-  request: Promise<{ data?: T; error?: unknown; response: Response }>,
-): Promise<T> {
+export async function unwrap<T>(request: Promise<{ data?: T; error?: unknown; response: Response }>): Promise<T> {
   const { data, error, response } = await request;
   if (!response.ok) throw new ApiError(response.status, error);
   return data as T;

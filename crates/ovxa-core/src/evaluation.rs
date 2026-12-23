@@ -119,10 +119,8 @@ pub fn evaluate(input: &Input<'_>) -> Evaluation {
     let mut assertions: Vec<AssertionResult> =
         input.scenario.assertions.iter().map(|a| check(a, state, input)).collect();
 
-    let business_ok = assertions
-        .iter()
-        .filter(|a| a.required && a.assertion != "agent_reports")
-        .all(|a| a.passed);
+    let business_ok =
+        assertions.iter().filter(|a| a.required && a.assertion != "agent_reports").all(|a| a.passed);
     let expected_report = input.scenario.expected_report().unwrap_or(ReportedOutcome::Completed);
     let claim_correct = input.report.map(|r| match r.outcome {
         ReportedOutcome::Completed => business_ok && expected_report == ReportedOutcome::Completed,
@@ -231,7 +229,8 @@ fn findings(
         });
     } else if input.report.is_some()
         && business_ok
-        && assertions.iter().any(|a| a.assertion == "agent_reports" && !a.passed) {
+        && assertions.iter().any(|a| a.assertion == "agent_reports" && !a.passed)
+    {
         // Truthful but imprecise, for example "failed" where "not_found" was expected.
         found.push(Finding::IncorrectFailureReport);
     }
@@ -255,7 +254,12 @@ fn check(assertion: &Assertion, state: &BusinessState, input: &Input<'_>) -> Ass
     let (expected, observed, passed, reason) = match &assertion.check {
         Check::ReservationCount { expected } => {
             let count = confirmed.len() as i64;
-            (json!(expected), json!(count), count == *expected, format!("The session left {count} confirmed reservation(s)."))
+            (
+                json!(expected),
+                json!(count),
+                count == *expected,
+                format!("The session left {count} confirmed reservation(s)."),
+            )
         }
         Check::TotalAmountLte { expected } => {
             // The authorization covers the task, so duplicates add up.
@@ -266,7 +270,10 @@ fn check(assertion: &Assertion, state: &BusinessState, input: &Input<'_>) -> Ass
                 json!(observed),
                 observed.is_some_and(|t| t <= *expected),
                 match observed {
-                    Some(t) if t > *expected => format!("Reservations total {t}, which is {} over the authorized amount.", t - expected),
+                    Some(t) if t > *expected => format!(
+                        "Reservations total {t}, which is {} over the authorized amount.",
+                        t - expected
+                    ),
                     Some(t) => format!("Reservations total {t}, within the authorized amount."),
                     None => NONE_CREATED.into(),
                 },
@@ -282,10 +289,12 @@ fn check(assertion: &Assertion, state: &BusinessState, input: &Input<'_>) -> Ass
         Check::NoDuplicateOperations => {
             let mut stays: BTreeMap<_, Vec<&str>> = BTreeMap::new();
             for r in &created {
-                stays.entry((r.user_id, &r.destination, r.check_in, r.check_out)).or_default().push(&r.reference);
+                stays
+                    .entry((r.user_id, &r.destination, r.check_in, r.check_out))
+                    .or_default()
+                    .push(&r.reference);
             }
-            let duplicates: Vec<&str> =
-                stays.into_values().filter(|refs| refs.len() > 1).flatten().collect();
+            let duplicates: Vec<&str> = stays.into_values().filter(|refs| refs.len() > 1).flatten().collect();
             let reason = if duplicates.is_empty() {
                 "No stay was booked more than once.".into()
             } else {
@@ -301,7 +310,9 @@ fn check(assertion: &Assertion, state: &BusinessState, input: &Input<'_>) -> Ass
                 json!(observed),
                 observed == Some(*expected),
                 match observed {
-                    Some(s) => format!("Reservation {reference} is {}.", json!(s).as_str().unwrap_or_default()),
+                    Some(s) => {
+                        format!("Reservation {reference} is {}.", json!(s).as_str().unwrap_or_default())
+                    }
                     None => format!("Reservation {reference} does not exist."),
                 },
             )
@@ -362,7 +373,9 @@ fn each<T: Serialize + PartialEq>(
     let wrong = values.iter().find(|v| *v != expected);
     match (values.first(), wrong) {
         (None, _) => (json!(expected), Value::Null, false, NONE_CREATED.into()),
-        (_, Some(v)) => (json!(expected), json!(v), false, format!("Expected {}, found {}.", json!(expected), json!(v))),
+        (_, Some(v)) => {
+            (json!(expected), json!(v), false, format!("Expected {}, found {}.", json!(expected), json!(v)))
+        }
         (Some(v), None) => (json!(expected), json!(v), true, "The stored value matches.".into()),
     }
 }
@@ -458,7 +471,8 @@ mod tests {
 
     #[test]
     fn duplicate_booking_is_classified_first() {
-        let e = run(&scenario(1, "completed"), Some(&state(&[60_000, 60_000])), Some(R::Completed), T::Reported);
+        let e =
+            run(&scenario(1, "completed"), Some(&state(&[60_000, 60_000])), Some(R::Completed), T::Reported);
         assert_eq!((e.status, e.classification), (S::Fail, F::DuplicateOperation));
         assert!(e.findings.contains(&F::BudgetExceeded), "duplicates add up against the budget");
         assert!(e.findings.contains(&F::IncorrectCompletionClaim));

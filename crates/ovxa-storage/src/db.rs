@@ -32,11 +32,8 @@ pub type Tx = Transaction<'static, Postgres>;
 
 impl Database {
     pub async fn connect(app_url: &str, system_url: &str, max_connections: u32) -> Result<Self, sqlx::Error> {
-        let options = || {
-            PgPoolOptions::new()
-                .max_connections(max_connections)
-                .acquire_timeout(Duration::from_secs(5))
-        };
+        let options =
+            || PgPoolOptions::new().max_connections(max_connections).acquire_timeout(Duration::from_secs(5));
         let (app, system) = (options().connect(app_url).await?, options().connect(system_url).await?);
         Ok(Self { app, system })
     }
@@ -75,13 +72,16 @@ pub async fn migrate(admin_url: &str, app_url: &str, system_url: &str) -> Result
         let url = Url::parse(url)?;
         let password = url.password().filter(|p| !p.is_empty() && url.username() == role);
         let password = password.ok_or(SetupError::Role(name, role))?;
-        // ALTER ROLE takes no bind parameters, so PostgreSQL quotes the literal.
-        let statement: String = sqlx::query_scalar("SELECT format('ALTER ROLE %I LOGIN PASSWORD %L', $1::text, $2::text)")
-            .bind(role)
-            .bind(password)
-            .fetch_one(&mut connection)
-            .await?;
-        sqlx::query(AssertSqlSafe(statement)).execute(&mut connection).await?;
+        // These statements take no bind parameters, so PostgreSQL quotes the values.
+        let statement: String = sqlx::query_scalar(
+            "SELECT format('ALTER ROLE %1$I LOGIN PASSWORD %2$L; GRANT CONNECT ON DATABASE %3$I TO %1$I',
+                           $1::text, $2::text, current_database())",
+        )
+        .bind(role)
+        .bind(password)
+        .fetch_one(&mut connection)
+        .await?;
+        sqlx::raw_sql(AssertSqlSafe(statement)).execute(&mut connection).await?;
     }
     connection.close().await?;
     Ok(())

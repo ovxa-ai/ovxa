@@ -57,17 +57,36 @@ export default function ScenariosPage() {
       <PageHeader
         title="Scenarios"
         description="What an agent is asked to do, what it is allowed to do, and how the outcome is judged. Agents see only the first two."
-        actions={organization.can_configure && <Button variant="primary" onClick={() => setCreating(true)}><Plus size={14} aria-hidden /> New scenario</Button>}
+        actions={
+          organization.can_configure && (
+            <Button variant="primary" onClick={() => setCreating(true)}>
+              <Plus size={14} aria-hidden /> New scenario
+            </Button>
+          )
+        }
       />
       <Panel flush>
         <Loaded query={scenarios}>
           {(list) => (
             <Table>
-              <thead><tr><th>Scenario</th><th>Version</th><th>Checks</th><th>Injected faults</th><th>Time limit</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Version</th>
+                  <th>Checks</th>
+                  <th>Injected faults</th>
+                  <th>Time limit</th>
+                </tr>
+              </thead>
               <tbody>
                 {list.map((s) => (
                   <tr key={s.id} className="hover:bg-raised/50">
-                    <td><Link className="font-medium hover:underline" href={`/scenarios/${s.id}`}>{s.name}</Link><div className="max-w-2xl text-xs text-soft">{s.description}</div></td>
+                    <td>
+                      <Link className="font-medium hover:underline" href={`/scenarios/${s.id}`}>
+                        {s.name}
+                      </Link>
+                      <div className="max-w-2xl text-xs text-soft">{s.description}</div>
+                    </td>
                     <td>{s.version}</td>
                     <td>{s.assertion_count}</td>
                     <td>{s.fault_count === 0 ? <span className="text-soft">None</span> : s.fault_count}</td>
@@ -79,8 +98,19 @@ export default function ScenariosPage() {
           )}
         </Loaded>
       </Panel>
-      <Dialog open={creating} onOpenChange={setCreating} title="New scenario" description="YAML or JSON. The definition is checked when you save.">
-        <ScenarioEditor initial={TEMPLATE} submit="Create scenario" pending={create.isPending} error={create.error} onSubmit={create.mutate} />
+      <Dialog
+        open={creating}
+        onOpenChange={setCreating}
+        title="New scenario"
+        description="YAML or JSON. The definition is checked when you save."
+      >
+        <ScenarioEditor
+          initial={TEMPLATE}
+          submit="Create scenario"
+          pending={create.isPending}
+          error={create.error}
+          onSubmit={create.mutate}
+        />
       </Dialog>
     </>
   );

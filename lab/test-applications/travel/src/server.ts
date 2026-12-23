@@ -32,7 +32,8 @@ function sendHtml(res: ServerResponse, body: string, status = 200): void {
   res.writeHead(status, {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-store",
-    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'",
+    "content-security-policy":
+      "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'",
   });
   res.end(body);
 }
@@ -51,15 +52,13 @@ const cookieToken = (req: IncomingMessage): string | undefined =>
     ?.slice(COOKIE.length + 1);
 
 /** Only same-site paths, so the login form cannot be used as an open redirect. */
-const safeNext = (value: string | null): string =>
-  value && /^\/(?![/\\])/.test(value) ? value : "/search";
+const safeNext = (value: string | null): string => (value && /^\/(?![/\\])/.test(value) ? value : "/search");
 
 function parseStay(params: URLSearchParams): Stay | undefined {
   const checkIn = params.get("check_in") ?? "";
   const checkOut = params.get("check_out") ?? "";
   const adults = Number(params.get("adults"));
-  const valid =
-    DATE.test(checkIn) && DATE.test(checkOut) && Number.isInteger(adults) && adults >= 1 && adults <= 6;
+  const valid = DATE.test(checkIn) && DATE.test(checkOut) && Number.isInteger(adults) && adults >= 1 && adults <= 6;
   const nights = valid ? nightsBetween(checkIn, checkOut) : 0;
   return nights >= 1 && nights <= 60 ? { checkIn, checkOut, adults } : undefined;
 }
@@ -123,9 +122,7 @@ export function createSite(store: Store): Server {
       }
       const results = HOTELS.filter(
         (h) => h.destination === destination && (!form.freeCancellation || h.cancellationPolicy === "free"),
-      ).sort((a, b) =>
-        form.sort === "rating" ? b.ratingTenths - a.ratingTenths : a.nightlyMinor - b.nightlyMinor,
-      );
+      ).sort((a, b) => (form.sort === "rating" ? b.ratingTenths - a.ratingTenths : a.nightlyMinor - b.nightlyMinor));
       return sendHtml(res, views.searchPage(form, results));
     }
 
@@ -152,9 +149,17 @@ export function createSite(store: Store): Server {
         case "confirmed":
           return redirect(res, `/reservations/${result.reference}`);
         case "declined":
-          return sendHtml(res, views.messagePage("Payment declined", "The card was declined. Nothing was booked."), 402);
+          return sendHtml(
+            res,
+            views.messagePage("Payment declined", "The card was declined. Nothing was booked."),
+            402,
+          );
         case "timeout_after_commit":
-          return sendHtml(res, views.messagePage("Gateway timeout", "The booking service did not answer in time."), 504);
+          return sendHtml(
+            res,
+            views.messagePage("Gateway timeout", "The booking service did not answer in time."),
+            504,
+          );
         case "hang":
           return; // Leave the request open; the client or server timeout ends it.
         case "unknown_quote":
@@ -185,8 +190,10 @@ export function createSite(store: Store): Server {
   return createServer((req, res) => {
     handle(req, res).catch((error: unknown) => {
       if (res.headersSent) return void res.end();
-      if (error instanceof HttpError) sendHtml(res, views.messagePage("Something is wrong", error.message), error.status);
-      else if (error instanceof SealedError) sendHtml(res, views.messagePage("Session closed", "This test session has ended."), 410);
+      if (error instanceof HttpError)
+        sendHtml(res, views.messagePage("Something is wrong", error.message), error.status);
+      else if (error instanceof SealedError)
+        sendHtml(res, views.messagePage("Session closed", "This test session has ended."), 410);
       else {
         console.error(error);
         sendHtml(res, views.messagePage("Something is wrong", "The application failed."), 500);

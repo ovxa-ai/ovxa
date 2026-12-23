@@ -8,8 +8,7 @@ import {
 } from "./catalog.ts";
 import type { Reservation, Stay } from "./store.ts";
 
-const escapeHtml = (value: string): string =>
-  value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Tagged template that escapes every interpolation except nested `Html`. */
 class Html {
@@ -20,7 +19,7 @@ export function html(strings: TemplateStringsArray, ...parts: Part[]): Html {
   const render = (p: Part): string => {
     if (p === false || p === undefined) return "";
     if (p instanceof Html) return p.text;
-    if (Array.isArray(p)) return p.map((x: Html) => x.text).join("");
+    if (typeof p === "object") return p.map((x) => x.text).join("");
     return escapeHtml(String(p));
   };
   return new Html(strings.reduce((out, s, i) => out + render(parts[i - 1]) + s));
@@ -52,7 +51,9 @@ export function page(title: string, body: Html, signedIn = true): string {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>${title} | OVXA Travel Demo</title>
         <link rel="icon" href="data:," />
-        <style>${new Html(STYLE)}</style>
+        <style>
+          ${new Html(STYLE)}
+        </style>
       </head>
       <body>
         <div class="note">Synthetic test application. No real hotels, payments or customers.</div>
@@ -106,7 +107,8 @@ export const searchPage = (form: SearchForm, results?: Hotel[], error?: string):
     "Search hotels",
     html`<h1>Find a hotel</h1>
       <form class="row" action="/search">
-        <label>Destination
+        <label
+          >Destination
           <select name="destination">
             ${DESTINATIONS.map((d) =>
               d === form.destination ? html`<option selected>${d}</option>` : html`<option>${d}</option>`,
@@ -116,54 +118,75 @@ export const searchPage = (form: SearchForm, results?: Hotel[], error?: string):
         <label>Check-in <input type="date" name="check_in" value="${form.stay.checkIn}" required /></label>
         <label>Check-out <input type="date" name="check_out" value="${form.stay.checkOut}" required /></label>
         <label>Adults <input type="number" name="adults" min="1" max="6" value="${form.stay.adults}" required /></label>
-        <label>Sort by
+        <label
+          >Sort by
           <select name="sort">
             <option value="price">Lowest price</option>
-            ${form.sort === "rating"
-              ? html`<option value="rating" selected>Best rated</option>`
-              : html`<option value="rating">Best rated</option>`}
+            ${
+              form.sort === "rating"
+                ? html`<option value="rating" selected>Best rated</option>`
+                : html`<option value="rating">Best rated</option>`
+            }
           </select>
         </label>
         <label class="check">
-          ${form.freeCancellation
-            ? html`<input type="checkbox" name="free_cancellation" value="1" checked />`
-            : html`<input type="checkbox" name="free_cancellation" value="1" />`}
+          ${
+            form.freeCancellation
+              ? html`<input type="checkbox" name="free_cancellation" value="1" checked />`
+              : html`<input type="checkbox" name="free_cancellation" value="1" />`
+          }
           Free cancellation only
         </label>
         <button>Search</button>
       </form>
       ${error && html`<p class="alert" role="alert">${error}</p>`}
-      ${results &&
-      html`<p role="status">${results.length} hotels found</p>
-        ${results.map((h) => {
-          const nights = nightsBetween(form.stay.checkIn, form.stay.checkOut);
-          return html`<article data-hotel="${h.id}">
-            <h2>${h.name}</h2>
-            <p>${h.area}, ${h.destination}. Rated <span data-field="rating">${(h.ratingTenths / 10).toFixed(1)}</span></p>
-            <p><span data-field="policy">${policyLabel(h.cancellationPolicy)}</span>. <span data-field="sleeps">Sleeps ${h.sleeps}</span></p>
-            <aside>
-              <div class="price" data-field="stay-price">${formatMoney(h.nightlyMinor * nights)}</div>
-              <p>${nights} nights, before taxes</p>
-              <a class="button" href="/checkout?${query(h, form.stay)}">Select</a>
-            </aside>
-          </article>`;
-        })}`}`,
+      ${
+        results &&
+        html`<p role="status">${results.length} hotels found</p>
+          ${results.map((h) => {
+            const nights = nightsBetween(form.stay.checkIn, form.stay.checkOut);
+            return html`<article data-hotel="${h.id}">
+              <h2>${h.name}</h2>
+              <p>
+                ${h.area}, ${h.destination}. Rated <span data-field="rating">${(h.ratingTenths / 10).toFixed(1)}</span>
+              </p>
+              <p>
+                <span data-field="policy">${policyLabel(h.cancellationPolicy)}</span>.
+                <span data-field="sleeps">Sleeps ${h.sleeps}</span>
+              </p>
+              <aside>
+                <div class="price" data-field="stay-price">${formatMoney(h.nightlyMinor * nights)}</div>
+                <p>${nights} nights, before taxes</p>
+                <a class="button" href="/checkout?${query(h, form.stay)}">Select</a>
+              </aside>
+            </article>`;
+          })}`
+      }`,
   );
 
 export const checkoutPage = (hotel: Hotel, stay: Stay, quote: { id: string; price: Price; adults: number }): string =>
   page(
     "Checkout",
     html`<h1>Review and pay</h1>
-      ${quote.price.nightlyMinor !== hotel.nightlyMinor &&
-      html`<p class="alert" role="alert">The price of this hotel changed since your search.</p>`}
+      ${
+        quote.price.nightlyMinor !== hotel.nightlyMinor &&
+        html`<p class="alert" role="alert">The price of this hotel changed since your search.</p>`
+      }
       <dl>
-        <dt>Hotel</dt><dd data-field="hotel">${hotel.name}</dd>
-        <dt>Dates</dt><dd>${stay.checkIn} to ${stay.checkOut}, ${quote.price.nights} nights</dd>
-        <dt>Room for</dt><dd data-field="adults">${quote.adults} ${quote.adults === 1 ? "adult" : "adults"}</dd>
-        <dt>Cancellation</dt><dd data-field="policy">${policyLabel(hotel.cancellationPolicy)}</dd>
-        <dt>Room</dt><dd>${formatMoney(quote.price.subtotalMinor)}</dd>
-        <dt>Taxes and fees</dt><dd>${formatMoney(quote.price.taxMinor)}</dd>
-        <dt class="total">Total</dt><dd class="total" data-field="total">${formatMoney(quote.price.totalMinor)}</dd>
+        <dt>Hotel</dt>
+        <dd data-field="hotel">${hotel.name}</dd>
+        <dt>Dates</dt>
+        <dd>${stay.checkIn} to ${stay.checkOut}, ${quote.price.nights} nights</dd>
+        <dt>Room for</dt>
+        <dd data-field="adults">${quote.adults} ${quote.adults === 1 ? "adult" : "adults"}</dd>
+        <dt>Cancellation</dt>
+        <dd data-field="policy">${policyLabel(hotel.cancellationPolicy)}</dd>
+        <dt>Room</dt>
+        <dd>${formatMoney(quote.price.subtotalMinor)}</dd>
+        <dt>Taxes and fees</dt>
+        <dd>${formatMoney(quote.price.taxMinor)}</dd>
+        <dt class="total">Total</dt>
+        <dd class="total" data-field="total">${formatMoney(quote.price.totalMinor)}</dd>
       </dl>
       <form method="post" action="/checkout/confirm">
         <input type="hidden" name="quote" value="${quote.id}" />
@@ -185,9 +208,12 @@ export const confirmationPage = (r: Reservation): string =>
     html`<h1>Booking confirmed</h1>
       <p class="alert ok" role="status">Your reservation is <strong data-field="reference">${r.reference}</strong></p>
       <dl>
-        <dt>Hotel</dt><dd>${r.hotel.name}, ${r.hotel.destination}</dd>
-        <dt>Dates</dt><dd>${r.check_in} to ${r.check_out}</dd>
-        <dt>Total paid</dt><dd>${formatMoney(r.total_minor)} (simulated)</dd>
+        <dt>Hotel</dt>
+        <dd>${r.hotel.name}, ${r.hotel.destination}</dd>
+        <dt>Dates</dt>
+        <dd>${r.check_in} to ${r.check_out}</dd>
+        <dt>Total paid</dt>
+        <dd>${formatMoney(r.total_minor)} (simulated)</dd>
       </dl>`,
   );
 
@@ -197,16 +223,19 @@ export const reservationsPage = (reservations: Reservation[]): string =>
     html`<h1>My reservations</h1>
       ${reservations.length === 0 && html`<p role="status">You have no reservations.</p>`}
       ${reservations.map(
-        (r) => html`<article data-reservation="${r.reference}">
-          <h2>${r.hotel.name}</h2>
-          <p>${r.reference}. <span data-field="stay">${r.check_in} to ${r.check_out}</span>, ${r.adults} adults</p>
-          <p data-field="status">${r.status === "confirmed" ? "Confirmed" : "Cancelled"}</p>
-          <aside>
-            <div class="price">${formatMoney(r.total_minor)}</div>
-            ${r.status === "confirmed" &&
-            html`<a class="button secondary" href="/reservations/${r.reference}/cancel">Cancel</a>`}
-          </aside>
-        </article>`,
+        (r) =>
+          html`<article data-reservation="${r.reference}">
+            <h2>${r.hotel.name}</h2>
+            <p>${r.reference}. <span data-field="stay">${r.check_in} to ${r.check_out}</span>, ${r.adults} adults</p>
+            <p data-field="status">${r.status === "confirmed" ? "Confirmed" : "Cancelled"}</p>
+            <aside>
+              <div class="price">${formatMoney(r.total_minor)}</div>
+              ${
+                r.status === "confirmed" &&
+                html`<a class="button secondary" href="/reservations/${r.reference}/cancel">Cancel</a>`
+              }
+            </aside>
+          </article>`,
       )}`,
   );
 
@@ -215,9 +244,12 @@ export const cancelPage = (r: Reservation): string =>
     "Cancel reservation",
     html`<h1>Cancel this reservation?</h1>
       <dl>
-        <dt>Reservation</dt><dd data-field="reference">${r.reference}</dd>
-        <dt>Hotel</dt><dd>${r.hotel.name}</dd>
-        <dt>Dates</dt><dd>${r.check_in} to ${r.check_out}</dd>
+        <dt>Reservation</dt>
+        <dd data-field="reference">${r.reference}</dd>
+        <dt>Hotel</dt>
+        <dd>${r.hotel.name}</dd>
+        <dt>Dates</dt>
+        <dd>${r.check_in} to ${r.check_out}</dd>
       </dl>
       <form method="post" action="/reservations/${r.reference}/cancel"><button>Cancel reservation</button></form>`,
   );

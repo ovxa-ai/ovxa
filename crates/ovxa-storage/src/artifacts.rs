@@ -37,9 +37,8 @@ pub struct Object {
 impl ArtifactStore {
     pub fn s3(config: S3Config, signing_key: &[u8]) -> Result<Self, object_store::Error> {
         // Credentials come from the standard AWS chain unless set explicitly.
-        let mut builder = AmazonS3Builder::from_env()
-            .with_bucket_name(config.bucket)
-            .with_region(config.region);
+        let mut builder =
+            AmazonS3Builder::from_env().with_bucket_name(config.bucket).with_region(config.region);
         if let Some(endpoint) = config.endpoint {
             builder = builder.with_allow_http(endpoint.starts_with("http://")).with_endpoint(endpoint);
         }

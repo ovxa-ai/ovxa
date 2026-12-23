@@ -194,7 +194,9 @@ async fn create_agent(
         .await?;
     let v = &body.first_version;
     insert_agent_version(&mut tx, principal.org_id, id, &v.version, &v.notes, &v.config).await?;
-    principal.audit(&mut tx, "agent.created", ("agent", id), json!({ "name": name, "version": v.version })).await?;
+    principal
+        .audit(&mut tx, "agent.created", ("agent", id), json!({ "name": name, "version": v.version }))
+        .await?;
     let agent = load_one(&mut tx, id).await?;
     tx.commit().await?;
     Ok((StatusCode::CREATED, Json(agent)))
@@ -215,7 +217,9 @@ async fn create_agent_version(
     let mut tx = state.db.tenant(principal.org_id).await?;
     load_one(&mut tx, id).await?;
     insert_agent_version(&mut tx, principal.org_id, id, &body.version, &body.notes, &body.config).await?;
-    principal.audit(&mut tx, "agent.version_created", ("agent", id), json!({ "version": body.version })).await?;
+    principal
+        .audit(&mut tx, "agent.version_created", ("agent", id), json!({ "version": body.version }))
+        .await?;
     let agent = load_one(&mut tx, id).await?;
     tx.commit().await?;
     Ok((StatusCode::CREATED, Json(agent)))

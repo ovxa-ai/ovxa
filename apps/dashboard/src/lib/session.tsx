@@ -22,9 +22,20 @@ export function useSession(): SessionContext {
   return value;
 }
 
-export function SessionProvider({ children, fallback }: { children: ReactNode; fallback: (error: unknown, retry: () => void) => ReactNode }) {
+export function SessionProvider({
+  children,
+  fallback,
+}: {
+  children: ReactNode;
+  fallback: (error: unknown, retry: () => void) => ReactNode;
+}) {
   const router = useRouter();
-  const me = useQuery({ queryKey: ["me"], queryFn: () => unwrap(api.GET("/api/v1/auth/me")), staleTime: 60_000, retry: false });
+  const me = useQuery({
+    queryKey: ["me"],
+    queryFn: () => unwrap(api.GET("/api/v1/auth/me")),
+    staleTime: 60_000,
+    retry: false,
+  });
   const [selected, setSelected] = useState(storedOrganization);
   const [projectId, setProjectId] = useState<string | null>(null);
   const signedOut = me.error instanceof ApiError && me.error.status === 401;

@@ -17,7 +17,11 @@ export default function ExperimentsPage() {
     queryKey: ["live", "experiments", projectId, archived],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      unwrap(api.GET("/api/v1/experiments", { params: { query: { project_id: projectId ?? undefined, archived, cursor: pageParam ?? undefined } } })),
+      unwrap(
+        api.GET("/api/v1/experiments", {
+          params: { query: { project_id: projectId ?? undefined, archived, cursor: pageParam ?? undefined } },
+        }),
+      ),
     getNextPageParam: (last) => last.next_cursor ?? undefined,
   });
   const experiments = query.data?.pages.flatMap((p) => p.items);
@@ -28,7 +32,11 @@ export default function ExperimentsPage() {
   );
   return (
     <>
-      <PageHeader title="Experiments" description="A fixed design of agents, scenarios and browsers that can be run again at any time." actions={create} />
+      <PageHeader
+        title="Experiments"
+        description="A fixed design of agents, scenarios and browsers that can be run again at any time."
+        actions={create}
+      />
       <label className="mb-3 flex w-fit items-center gap-2 text-soft">
         <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> Show archived
       </label>
@@ -56,15 +64,24 @@ export default function ExperimentsPage() {
               {experiments.map((e) => (
                 <tr key={e.id} className="hover:bg-raised/50">
                   <td>
-                    <Link href={`/experiments/${e.id}`} className="font-medium hover:underline">{e.name}</Link>
+                    <Link href={`/experiments/${e.id}`} className="font-medium hover:underline">
+                      {e.name}
+                    </Link>
                     {e.archived_at && <span className="ml-2 text-xs text-soft">Archived</span>}
                     <div className="text-xs text-soft">{count(e.run_count, "run")}</div>
                   </td>
                   <td>{e.project_name}</td>
                   <td className="text-soft">
-                    {count(e.agent_count, "agent version")}, {count(e.scenario_count, "scenario")}, {count(e.repetitions, "repetition")}
+                    {count(e.agent_count, "agent version")}, {count(e.scenario_count, "scenario")},{" "}
+                    {count(e.repetitions, "repetition")}
                   </td>
-                  <td>{e.last_run_state ? <StateTag state={e.last_run_state} /> : <span className="text-soft">Never run</span>}</td>
+                  <td>
+                    {e.last_run_state ? (
+                      <StateTag state={e.last_run_state} />
+                    ) : (
+                      <span className="text-soft">Never run</span>
+                    )}
+                  </td>
                   <td className="whitespace-nowrap text-soft">{dateTime(e.created_at)}</td>
                 </tr>
               ))}

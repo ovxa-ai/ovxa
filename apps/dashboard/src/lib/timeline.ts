@@ -15,7 +15,9 @@ export function currentIndex(events: Event[], timeMs: number): number {
 /** Event a failed check points to, or the moment the session ended badly. */
 export function failureEvent(replay: Pick<Schemas["Replay"], "events" | "evaluation">): Event | undefined {
   const failed = replay.evaluation?.assertions.find((a) => !a.passed && a.related_event_seq != null);
-  return replay.events.find((e) => e.seq === failed?.related_event_seq) ?? replay.events.find((e) => e.kind === "error");
+  return (
+    replay.events.find((e) => e.seq === failed?.related_event_seq) ?? replay.events.find((e) => e.kind === "error")
+  );
 }
 
 export interface Box {

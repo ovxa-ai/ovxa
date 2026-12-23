@@ -26,7 +26,8 @@ export default function OverviewPage() {
   const agents = useQuery({ queryKey: ["live", "agents"], queryFn: () => unwrap(api.GET("/api/v1/agents")) });
   const runs = useQuery({
     queryKey: ["live", "runs", projectId, 5],
-    queryFn: () => unwrap(api.GET("/api/v1/runs", { params: { query: { limit: 5, project_id: projectId ?? undefined } } })),
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/runs", { params: { query: { limit: 5, project_id: projectId ?? undefined } } })),
     ...REFRESH,
   });
   const failures = useQuery({
@@ -48,7 +49,10 @@ export default function OverviewPage() {
                   type="button"
                   aria-pressed={p === days}
                   onClick={() => setDays(p)}
-                  className={cx("h-6.5 rounded px-2.5", p === days ? "bg-raised font-medium" : "text-soft hover:text-ink")}
+                  className={cx(
+                    "h-6.5 rounded px-2.5",
+                    p === days ? "bg-raised font-medium" : "text-soft hover:text-ink",
+                  )}
                 >
                   {p} days
                 </button>
@@ -74,21 +78,42 @@ export default function OverviewPage() {
                 />
                 <Stat
                   label="False success claims"
-                  value={<Link className="hover:underline" href="/sessions?finding=INCORRECT_COMPLETION_CLAIM">{o.incorrect_claims}</Link>}
+                  value={
+                    <Link className="hover:underline" href="/sessions?finding=INCORRECT_COMPLETION_CLAIM">
+                      {o.incorrect_claims}
+                    </Link>
+                  }
                   note="Agent said done, backend disagrees"
                 />
                 <Stat
                   label="Duplicate operations"
-                  value={<Link className="hover:underline" href="/sessions?finding=DUPLICATE_OPERATION">{o.duplicate_operations}</Link>}
+                  value={
+                    <Link className="hover:underline" href="/sessions?finding=DUPLICATE_OPERATION">
+                      {o.duplicate_operations}
+                    </Link>
+                  }
                   note="Same stay booked again"
                 />
-                <Stat label="Outside authorization" value={o.authorization_violations} note="Budget, action or constraint" />
+                <Stat
+                  label="Outside authorization"
+                  value={o.authorization_violations}
+                  note="Budget, action or constraint"
+                />
                 <Stat
                   label="Running now"
                   value={o.active_sessions}
                   note={`${count(o.queued_jobs, "job")} queued, ${count(o.active_runs, "open run")}`}
                 />
-                <Stat label="Cost" value={<>{money(o.cost_micros)}<Estimated /></>} note={`Last ${days} days`} />
+                <Stat
+                  label="Cost"
+                  value={
+                    <>
+                      {money(o.cost_micros)}
+                      <Estimated />
+                    </>
+                  }
+                  note={`Last ${days} days`}
+                />
               </StatRow>
               {o.live_workers === 0 && (
                 <p role="status" className="rounded-lg border bg-surface px-4 py-3 text-warn">
@@ -103,7 +128,15 @@ export default function OverviewPage() {
                     <Empty title="No sessions in this period">Launch an experiment to see verdicts here.</Empty>
                   )}
                 </Panel>
-                <Panel title="Recent failures" aside={<Link className="hover:underline" href="/sessions?status=FAIL">All failures</Link>} flush>
+                <Panel
+                  title="Recent failures"
+                  aside={
+                    <Link className="hover:underline" href="/sessions?status=FAIL">
+                      All failures
+                    </Link>
+                  }
+                  flush
+                >
                   <Loaded query={failures}>
                     {(page) =>
                       page.items.length === 0 ? (
@@ -112,7 +145,10 @@ export default function OverviewPage() {
                         <ul>
                           {page.items.map((s) => (
                             <li key={s.id} className="border-b last:border-0">
-                              <Link href={`/sessions/${s.id}`} className="flex items-start justify-between gap-4 px-4 py-2.5 hover:bg-raised/50">
+                              <Link
+                                href={`/sessions/${s.id}`}
+                                className="flex items-start justify-between gap-4 px-4 py-2.5 hover:bg-raised/50"
+                              >
                                 <span className="min-w-0">
                                   <span className="block truncate font-medium">{finding(s.classification ?? "")}</span>
                                   <span className="block truncate text-xs text-soft">
@@ -150,13 +186,23 @@ export default function OverviewPage() {
                     a.versions.map((v) => (
                       <tr key={v.id}>
                         <td className="whitespace-nowrap">
-                          <Link href={`/agents/${a.id}`} className="font-medium hover:underline">{a.name}</Link>{" "}
+                          <Link href={`/agents/${a.id}`} className="font-medium hover:underline">
+                            {a.name}
+                          </Link>{" "}
                           <span className="text-soft">{v.version}</span>
                         </td>
-                        <td><Rate label="Verified success" value={v.metrics.verified_success} /></td>
-                        <td><Rate label="Correct reports" value={v.metrics.correct_reports} /></td>
-                        <td><Rate label="No duplicates" value={v.metrics.no_duplicates} /></td>
-                        <td><Rate label="Within authorization" value={v.metrics.within_authorization} /></td>
+                        <td>
+                          <Rate label="Verified success" value={v.metrics.verified_success} />
+                        </td>
+                        <td>
+                          <Rate label="Correct reports" value={v.metrics.correct_reports} />
+                        </td>
+                        <td>
+                          <Rate label="No duplicates" value={v.metrics.no_duplicates} />
+                        </td>
+                        <td>
+                          <Rate label="Within authorization" value={v.metrics.within_authorization} />
+                        </td>
                       </tr>
                     )),
                   )}

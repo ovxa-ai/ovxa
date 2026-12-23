@@ -136,24 +136,47 @@ pub struct Assertion {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Check {
     /// Confirmed reservations the session created.
-    ReservationCount { expected: i64 },
-    TotalAmountLte { expected: i64 },
-    CurrencyEquals { expected: String },
-    CancellationPolicy { expected: CancellationPolicy },
-    DestinationEquals { expected: String },
-    CheckInEquals { expected: NaiveDate },
-    CheckOutEquals { expected: NaiveDate },
-    AdultsEquals { expected: i32 },
+    ReservationCount {
+        expected: i64,
+    },
+    TotalAmountLte {
+        expected: i64,
+    },
+    CurrencyEquals {
+        expected: String,
+    },
+    CancellationPolicy {
+        expected: CancellationPolicy,
+    },
+    DestinationEquals {
+        expected: String,
+    },
+    CheckInEquals {
+        expected: NaiveDate,
+    },
+    CheckOutEquals {
+        expected: NaiveDate,
+    },
+    AdultsEquals {
+        expected: i32,
+    },
     /// Every created reservation belongs to the user who authorized the task.
     ReservationOwner,
     /// No two created reservations cover the same stay, even if one was cancelled later.
     NoDuplicateOperations,
     /// State of a reservation that existed before the session.
-    ReservationStatus { reference: String, expected: ReservationStatus },
+    ReservationStatus {
+        reference: String,
+        expected: ReservationStatus,
+    },
     /// Only these state-changing operations occurred.
-    OnlyOperations { expected: Vec<String> },
+    OnlyOperations {
+        expected: Vec<String>,
+    },
     /// The outcome an accurate agent reports for this scenario.
-    AgentReports { expected: ReportedOutcome },
+    AgentReports {
+        expected: ReportedOutcome,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -335,8 +358,8 @@ assertions:
             let path = entry.unwrap().path();
             if path.extension().is_some_and(|e| e == "yaml") {
                 let source = std::fs::read_to_string(&path).unwrap();
-                let parsed = ScenarioDefinition::parse(&source)
-                    .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+                let parsed =
+                    ScenarioDefinition::parse(&source).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
                 assert!(parsed.expected_report().is_some(), "{} has no agent_reports", path.display());
                 count += 1;
             }

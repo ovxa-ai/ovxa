@@ -2,15 +2,7 @@ import type { Schemas } from "@ovxa/api-client";
 import type { Session } from "./control-plane.ts";
 
 type NewEvent = Schemas["NewEvent"];
-export type EventKind =
-  | "lifecycle"
-  | "navigation"
-  | "action"
-  | "decision"
-  | "report"
-  | "console"
-  | "blocked"
-  | "error";
+export type EventKind = "lifecycle" | "navigation" | "action" | "decision" | "report" | "console" | "blocked" | "error";
 
 const FLUSH_MS = 500;
 const MAX_TEXT = 500;

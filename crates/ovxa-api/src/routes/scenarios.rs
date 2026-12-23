@@ -67,7 +67,10 @@ struct NewScenario {
 }
 
 #[utoipa::path(get, path = "/scenarios", tag = "Scenarios", responses((status = 200, body = Vec<ScenarioSummary>)))]
-async fn list_scenarios(State(state): State<AppState>, principal: Principal) -> ApiResult<Json<Vec<ScenarioSummary>>> {
+async fn list_scenarios(
+    State(state): State<AppState>,
+    principal: Principal,
+) -> ApiResult<Json<Vec<ScenarioSummary>>> {
     let mut tx = state.db.tenant(principal.org_id).await?;
     let rows = sqlx::query_as(
         "SELECT s.id, s.slug, v.version, v.id AS version_id, v.name, v.definition ->> 'description' AS description,
@@ -85,8 +88,10 @@ async fn list_scenarios(State(state): State<AppState>, principal: Principal) -> 
 }
 
 async fn detail(connection: &mut sqlx::PgConnection, id: Uuid) -> ApiResult<ScenarioDetail> {
-    let slug: Option<String> =
-        sqlx::query_scalar("SELECT slug FROM scenarios WHERE id = $1").bind(id).fetch_optional(&mut *connection).await?;
+    let slug: Option<String> = sqlx::query_scalar("SELECT slug FROM scenarios WHERE id = $1")
+        .bind(id)
+        .fetch_optional(&mut *connection)
+        .await?;
     let versions = sqlx::query_as(
         "SELECT id, version, name, definition, content_hash, created_at FROM scenario_versions
          WHERE scenario_id = $1 ORDER BY version DESC",

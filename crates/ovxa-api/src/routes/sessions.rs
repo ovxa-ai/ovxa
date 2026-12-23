@@ -24,10 +24,7 @@ use crate::error::{ApiError, ApiResult, ErrorBody};
 use crate::scheduler::{action_index, insert_evaluation};
 
 pub fn router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new()
-        .routes(routes!(list_sessions))
-        .routes(routes!(replay))
-        .routes(routes!(reevaluate))
+    OpenApiRouter::new().routes(routes!(list_sessions)).routes(routes!(replay)).routes(routes!(reevaluate))
 }
 
 #[derive(Serialize, FromRow, ToSchema)]
@@ -263,11 +260,12 @@ async fn load_replay(state: &AppState, connection: &mut PgConnection, id: Uuid) 
     .bind(id)
     .fetch_all(&mut *connection)
     .await?;
-    let events =
-        sqlx::query_as("SELECT seq, t_ms, kind, name, detail FROM session_events WHERE session_id = $1 ORDER BY seq")
-            .bind(id)
-            .fetch_all(&mut *connection)
-            .await?;
+    let events = sqlx::query_as(
+        "SELECT seq, t_ms, kind, name, detail FROM session_events WHERE session_id = $1 ORDER BY seq",
+    )
+    .bind(id)
+    .fetch_all(&mut *connection)
+    .await?;
     let mut artifacts: Vec<Artifact> = sqlx::query_as(
         "SELECT id, kind, name, content_type, size_bytes, sha256, event_seq, t_ms FROM session_artifacts
          WHERE session_id = $1 ORDER BY event_seq NULLS LAST, name",
@@ -327,9 +325,13 @@ async fn reevaluate(
     principal.require(Permission::Execute)?;
     let mut tx = state.db.tenant(principal.org_id).await?;
     let recorded = recorded(&mut tx, id).await?;
-    let termination: Termination = recorded.termination.as_deref().and_then(|t| t.parse().ok()).ok_or_else(|| {
-        ApiError::conflict("NOT_EVALUABLE", "This session has not finished, so there is nothing to evaluate.")
-    })?;
+    let termination: Termination =
+        recorded.termination.as_deref().and_then(|t| t.parse().ok()).ok_or_else(|| {
+            ApiError::conflict(
+                "NOT_EVALUABLE",
+                "This session has not finished, so there is nothing to evaluate.",
+            )
+        })?;
     let outcome: Option<(Uuid, Db<BusinessState>)> =
         sqlx::query_as("SELECT id, state FROM business_outcomes WHERE session_id = $1")
             .bind(id)

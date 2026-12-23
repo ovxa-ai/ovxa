@@ -9,7 +9,8 @@ import { money } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { Button, Dialog, InlineError } from "./ui";
 
-export const budgetScope = (scope: string): string => (scope === "run" ? "the run budget" : "this month's organization budget");
+export const budgetScope = (scope: string): string =>
+  scope === "run" ? "the run budget" : "this month's organization budget";
 
 /** Launches a run. An estimate over a budget has to be approved first. */
 export function LaunchButton({ experiment }: { experiment: Schemas["ExperimentDetail"] }) {
@@ -45,8 +46,9 @@ export function LaunchButton({ experiment }: { experiment: Schemas["ExperimentDe
       <Dialog open={confirming} onOpenChange={setConfirming} title="This run could go over budget">
         <div className="grid gap-4">
           <p>
-            If every session runs into its time limit, the run costs about {money(experiment.plan.max_cost_micros)}. That is more
-            than {exceeded.map((b) => `${budgetScope(b.scope)} of ${money(b.limit_micros)}`).join(" and ")}.
+            If every session runs into its time limit, the run costs about {money(experiment.plan.max_cost_micros)}.
+            That is more than {exceeded.map((b) => `${budgetScope(b.scope)} of ${money(b.limit_micros)}`).join(" and ")}
+            .
           </p>
           <p className="text-soft">
             {organization.can_approve_budget

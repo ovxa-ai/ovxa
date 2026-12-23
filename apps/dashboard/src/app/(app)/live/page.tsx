@@ -28,20 +28,30 @@ export default function LivePage() {
   });
   return (
     <>
-      <PageHeader title="Live sessions" description="Browsers that are running now. Each picture is the newest screenshot, taken after every action." />
+      <PageHeader
+        title="Live sessions"
+        description="Browsers that are running now. Each picture is the newest screenshot, taken after every action."
+      />
       <Loaded query={sessions}>
         {(page) =>
           page.items.length === 0 ? (
             <div className="rounded-lg border bg-surface">
-              <Empty title="Nothing is running" action={organization.can_execute && <ButtonLink href="/experiments">Open experiments</ButtonLink>}>
+              <Empty
+                title="Nothing is running"
+                action={organization.can_execute && <ButtonLink href="/experiments">Open experiments</ButtonLink>}
+              >
                 Launch an experiment and its sessions appear here while they run.
               </Empty>
             </div>
           ) : (
             <>
-              <p className="mb-3 text-soft" role="status">{count(page.items.length, "session")} running</p>
+              <p className="mb-3 text-soft" role="status">
+                {count(page.items.length, "session")} running
+              </p>
               <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {page.items.map((s) => <LiveSession key={s.id} session={s} now={now} />)}
+                {page.items.map((s) => (
+                  <LiveSession key={s.id} session={s} now={now} />
+                ))}
               </ul>
             </>
           )
@@ -61,7 +71,11 @@ function LiveSession({ session: s, now }: { session: Schemas["SessionSummary"]; 
           {s.preview_url ? (
             // A signed, short-lived link; the image optimizer must not cache it.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={s.preview_url} alt={`Browser of ${s.agent_name} in ${s.scenario_name}`} className="size-full object-cover object-top" />
+            <img
+              src={s.preview_url}
+              alt={`Browser of ${s.agent_name} in ${s.scenario_name}`}
+              className="size-full object-cover object-top"
+            />
           ) : (
             <Skeleton className="size-full rounded-none" />
           )}
@@ -74,10 +88,16 @@ function LiveSession({ session: s, now }: { session: Schemas["SessionSummary"]; 
             <span className="truncate font-medium">{s.scenario_name}</span>
             <StateTag state={s.state} />
           </div>
-          <div className="truncate text-soft">{s.agent_name} {s.agent_version}, {s.browser}</div>
+          <div className="truncate text-soft">
+            {s.agent_name} {s.agent_version}, {s.browser}
+          </div>
           <div className="flex justify-between gap-3 text-xs text-soft tabular-nums">
-            <span className="truncate">{s.current_step ? `Step ${s.steps}: ${words(s.current_step)}` : "Starting"}</span>
-            <span className="shrink-0">{duration(elapsed)} of {s.timeout_seconds} s</span>
+            <span className="truncate">
+              {s.current_step ? `Step ${s.steps}: ${words(s.current_step)}` : "Starting"}
+            </span>
+            <span className="shrink-0">
+              {duration(elapsed)} of {s.timeout_seconds} s
+            </span>
           </div>
         </div>
       </Link>

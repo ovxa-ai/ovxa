@@ -220,7 +220,10 @@ async function runAgent(
     work.catch(() => undefined); // It fails later, when the browser closes.
     const cause = externalCause();
     if (cause === "timed_out") {
-      return { termination: cause, error_message: `The time limit of ${assignment.timeout_seconds} seconds was reached.` };
+      return {
+        termination: cause,
+        error_message: `The time limit of ${assignment.timeout_seconds} seconds was reached.`,
+      };
     }
     if (cause) throw new InfrastructureError(`The browser stopped: ${firstLine(error)}`);
     if (error instanceof StepLimitError) return { termination: "step_limit", error_message: error.message };

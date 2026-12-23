@@ -24,24 +24,15 @@ pub enum RunState {
 
 impl RunState {
     pub fn is_terminal(self) -> bool {
-        matches!(
-            self,
-            Self::Completed | Self::PartiallyCompleted | Self::Failed | Self::Cancelled
-        )
+        matches!(self, Self::Completed | Self::PartiallyCompleted | Self::Failed | Self::Cancelled)
     }
 
     pub fn can_transition_to(self, next: Self) -> bool {
         use RunState::*;
         match self {
             Queued => matches!(next, Running | Pausing | Paused | Cancelled | PartiallyCompleted | Failed),
-            Running => matches!(
-                next,
-                Pausing | Paused | Completed | PartiallyCompleted | Failed | Cancelled
-            ),
-            Pausing => matches!(
-                next,
-                Paused | Running | Completed | PartiallyCompleted | Failed | Cancelled
-            ),
+            Running => matches!(next, Pausing | Paused | Completed | PartiallyCompleted | Failed | Cancelled),
+            Pausing => matches!(next, Paused | Running | Completed | PartiallyCompleted | Failed | Cancelled),
             Paused => matches!(next, Running | Cancelled),
             Completed | PartiallyCompleted | Failed | Cancelled => false,
         }

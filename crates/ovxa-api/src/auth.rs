@@ -3,9 +3,9 @@
 use std::num::NonZeroU32;
 use std::sync::LazyLock;
 
+use argon2::Argon2;
 use argon2::password_hash::rand_core::OsRng;
 use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
-use argon2::Argon2;
 use axum::extract::FromRequestParts;
 use axum::http::HeaderMap;
 use axum::http::header::{AUTHORIZATION, COOKIE};
@@ -21,8 +21,8 @@ use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
 use uuid::Uuid;
 
-use crate::error::{ApiError, ApiResult};
 use crate::AppState;
+use crate::error::{ApiError, ApiResult};
 
 pub const SESSION_COOKIE: &str = "ovxa_session";
 pub const SESSION_HOURS: i64 = 12;
@@ -204,8 +204,11 @@ impl FromRequestParts<AppState> for Principal {
             None => None,
         };
         let not_a_member = || ApiError::Forbidden("You are not a member of this organization.".into());
-        let request_id =
-            parts.headers.get("x-request-id").and_then(|v| v.to_str().ok()).map(|v| v.chars().take(100).collect());
+        let request_id = parts
+            .headers
+            .get("x-request-id")
+            .and_then(|v| v.to_str().ok())
+            .map(|v| v.chars().take(100).collect());
 
         let principal = match credential(&parts.headers).ok_or(ApiError::Unauthenticated)? {
             Credential::Session(token) => {

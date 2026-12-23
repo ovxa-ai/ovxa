@@ -37,7 +37,14 @@ function Sessions() {
   const query = useInfiniteQuery({
     queryKey: ["live", "sessions", "list", status, found],
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => unwrap(api.GET("/api/v1/sessions", { params: { query: { status: status ?? undefined, finding: found ?? undefined, cursor: pageParam ?? undefined } } })),
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        api.GET("/api/v1/sessions", {
+          params: {
+            query: { status: status ?? undefined, finding: found ?? undefined, cursor: pageParam ?? undefined },
+          },
+        }),
+      ),
     getNextPageParam: (last) => last.next_cursor ?? undefined,
   });
   const filter = (name: string, value: string): void => {
@@ -49,15 +56,36 @@ function Sessions() {
   const sessions = query.data?.pages.flatMap((p) => p.items);
   return (
     <>
-      <PageHeader title="Sessions" description="Every attempt, with what the agent reported next to what the backend showed." />
+      <PageHeader
+        title="Sessions"
+        description="Every attempt, with what the agent reported next to what the backend showed."
+      />
       <div className="mb-3 flex flex-wrap gap-2 [&_select]:w-auto">
-        <select aria-label="Verdict" className={INPUT} value={status ?? ""} onChange={(e) => filter("status", e.target.value)}>
+        <select
+          aria-label="Verdict"
+          className={INPUT}
+          value={status ?? ""}
+          onChange={(e) => filter("status", e.target.value)}
+        >
           <option value="">All verdicts</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{words(s)}</option>)}
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {words(s)}
+            </option>
+          ))}
         </select>
-        <select aria-label="Finding" className={INPUT} value={found ?? ""} onChange={(e) => filter("finding", e.target.value)}>
+        <select
+          aria-label="Finding"
+          className={INPUT}
+          value={found ?? ""}
+          onChange={(e) => filter("finding", e.target.value)}
+        >
           <option value="">All findings</option>
-          {FINDINGS.map((f) => <option key={f} value={f}>{finding(f)}</option>)}
+          {FINDINGS.map((f) => (
+            <option key={f} value={f}>
+              {finding(f)}
+            </option>
+          ))}
         </select>
       </div>
       <Panel flush>
@@ -66,13 +94,18 @@ function Sessions() {
         ) : !sessions ? (
           <LoadingRows />
         ) : sessions.length === 0 ? (
-          <Empty title={status || found ? "No session matches these filters" : "No sessions yet"} action={(status || found) && <Button onClick={() => router.replace("/sessions")}>Clear filters</Button>} />
+          <Empty
+            title={status || found ? "No session matches these filters" : "No sessions yet"}
+            action={(status || found) && <Button onClick={() => router.replace("/sessions")}>Clear filters</Button>}
+          />
         ) : (
           <SessionTable sessions={sessions} />
         )}
       </Panel>
       {query.hasNextPage && (
-        <Button className="mt-3" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>Load more</Button>
+        <Button className="mt-3" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+          Load more
+        </Button>
       )}
     </>
   );

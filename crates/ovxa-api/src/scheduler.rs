@@ -110,7 +110,12 @@ pub async fn claim(state: &AppState, worker_id: &str, browsers: &[String]) -> Ap
         Ok(sandbox) => sandbox,
         Err(error) => {
             let session = leased_session(state, session_id, lease_token).await?;
-            fail_attempt(state, &session, &format!("The test application could not prepare a sandbox: {error}")).await?;
+            fail_attempt(
+                state,
+                &session,
+                &format!("The test application could not prepare a sandbox: {error}"),
+            )
+            .await?;
             return Ok(None);
         }
     };
@@ -225,7 +230,10 @@ async fn lease_next(
 
 /// Whether starting one more session could push spending over a hard budget.
 /// Active sessions count at their worst case, because their cost is unknown.
-async fn budget_exhausted(connection: &mut PgConnection, candidate: &Candidate) -> ApiResult<Option<&'static str>> {
+async fn budget_exhausted(
+    connection: &mut PgConnection,
+    candidate: &Candidate,
+) -> ApiResult<Option<&'static str>> {
     if candidate.budget_approved || (candidate.run_budget.is_none() && candidate.org_budget.is_none()) {
         return Ok(None);
     }
@@ -336,7 +344,8 @@ pub async fn mark_running(
     .bind(viewport)
     .execute(&mut *tx)
     .await?;
-    publish(&mut *tx, &event(LiveKind::Session, session.org_id, session.run_id, Some(session.session_id))).await?;
+    publish(&mut *tx, &event(LiveKind::Session, session.org_id, session.run_id, Some(session.session_id)))
+        .await?;
     tx.commit().await?;
     Ok(())
 }
@@ -359,7 +368,8 @@ pub async fn complete(
     completion: Completion,
 ) -> ApiResult<()> {
     if completion.termination == Termination::InfrastructureError {
-        let message = completion.error_message.as_deref().unwrap_or("The worker reported an infrastructure failure.");
+        let message =
+            completion.error_message.as_deref().unwrap_or("The worker reported an infrastructure failure.");
         return fail_attempt(state, session, message).await;
     }
     sqlx::query("UPDATE sessions SET state = 'EVALUATING' WHERE id = $1 AND state = 'RUNNING'")
@@ -432,7 +442,8 @@ pub async fn complete(
     insert_evaluation(&mut tx, session.org_id, session.session_id, outcome_id, &evaluation).await?;
     record_cost(&mut tx, session, completion.duration_ms).await?;
     settle_run(&mut tx, session.org_id, session.run_id).await?;
-    publish(&mut *tx, &event(LiveKind::Session, session.org_id, session.run_id, Some(session.session_id))).await?;
+    publish(&mut *tx, &event(LiveKind::Session, session.org_id, session.run_id, Some(session.session_id)))
+        .await?;
     tx.commit().await?;
     Ok(())
 }
@@ -496,7 +507,11 @@ pub async fn insert_evaluation(
     Ok(())
 }
 
-async fn record_cost(connection: &mut PgConnection, session: &LeasedSession, duration_ms: i64) -> ApiResult<()> {
+async fn record_cost(
+    connection: &mut PgConnection,
+    session: &LeasedSession,
+    duration_ms: i64,
+) -> ApiResult<()> {
     let (prices, [vcpu, gb]) = compute_prices(connection).await?;
     let seconds = cost::billed_seconds(duration_ms);
     for (price, quantity, unit_price) in [
@@ -575,7 +590,8 @@ pub async fn fail_attempt(state: &AppState, session: &LeasedSession, message: &s
         record_cost(&mut tx, session, (Utc::now() - started).num_milliseconds()).await?;
     }
     settle_run(&mut tx, session.org_id, session.run_id).await?;
-    publish(&mut *tx, &event(LiveKind::Session, session.org_id, session.run_id, Some(session.session_id))).await?;
+    publish(&mut *tx, &event(LiveKind::Session, session.org_id, session.run_id, Some(session.session_id)))
+        .await?;
     tx.commit().await?;
     Ok(())
 }
@@ -640,16 +656,25 @@ pub enum RunCommand {
 }
 
 /// Applies a command inside the caller's system transaction.
-pub async fn command_run(connection: &mut PgConnection, org: Uuid, run: Uuid, command: RunCommand) -> ApiResult<()> {
+pub async fn command_run(
+    connection: &mut PgConnection,
+    org: Uuid,
+    run: Uuid,
+    command: RunCommand,
+) -> ApiResult<()> {
     let current = lock_run(connection, org, run).await?;
     let next = match command {
         RunCommand::Pause => RunState::Pausing,
         RunCommand::Resume => RunState::Running,
         RunCommand::Cancel => RunState::Cancelled,
     };
-    let resumable = !matches!(command, RunCommand::Resume) || matches!(current, RunState::Pausing | RunState::Paused);
+    let resumable =
+        !matches!(command, RunCommand::Resume) || matches!(current, RunState::Pausing | RunState::Paused);
     if !current.can_transition_to(next) || !resumable {
-        return Err(ApiError::conflict("INVALID_TRANSITION", format!("A run in state {current} cannot do this.")));
+        return Err(ApiError::conflict(
+            "INVALID_TRANSITION",
+            format!("A run in state {current} cannot do this."),
+        ));
     }
     if matches!(command, RunCommand::Cancel) {
         // Clearing the lease token makes the worker's next message fail, which

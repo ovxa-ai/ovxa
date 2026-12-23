@@ -44,7 +44,9 @@ const NAVIGATION: { href: string; label: string; icon: LucideIcon }[] = [
 ];
 
 const isCurrent = (pathname: string, href: string): boolean =>
-  href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/experiments" && pathname.startsWith("/runs"));
+  href === "/"
+    ? pathname === "/"
+    : pathname.startsWith(href) || (href === "/experiments" && pathname.startsWith("/runs"));
 
 export function Shell({ children }: { children: ReactNode }) {
   return (
@@ -88,16 +90,28 @@ function Frame({ children }: { children: ReactNode }) {
   const section = NAVIGATION.find((n) => isCurrent(pathname, n.href));
   return (
     <div className="flex min-h-screen">
-      <a href="#content" className="sr-only z-50 rounded-md bg-accent px-3 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+      <a
+        href="#content"
+        className="sr-only z-50 rounded-md bg-accent px-3 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
         Skip to content
       </a>
-      <aside className={cx("sticky top-0 hidden h-screen shrink-0 border-r bg-sidebar md:block", collapsed ? "w-14" : "w-56")}>
+      <aside
+        aria-label="Sidebar"
+        className={cx(
+          "sticky top-0 hidden h-screen shrink-0 border-r bg-sidebar md:block",
+          collapsed ? "w-14" : "w-56",
+        )}
+      >
         <Sidebar collapsed={collapsed} onNavigate={() => undefined} />
       </aside>
       <RadixDialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
         <RadixDialog.Portal>
           <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/60 md:hidden" />
-          <RadixDialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-64 border-r bg-sidebar md:hidden">
+          <RadixDialog.Content
+            aria-describedby={undefined}
+            className="fixed inset-y-0 left-0 z-50 w-64 border-r bg-sidebar md:hidden"
+          >
             <RadixDialog.Title className="sr-only">Navigation</RadixDialog.Title>
             <Sidebar collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </RadixDialog.Content>
@@ -106,7 +120,12 @@ function Frame({ children }: { children: ReactNode }) {
 
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b bg-bg px-3 md:px-5">
-          <Button variant="ghost" className="w-8 px-0 md:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
+          <Button
+            variant="ghost"
+            className="w-8 px-0 md:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation"
+          >
             <Menu size={16} />
           </Button>
           <Button
@@ -121,7 +140,9 @@ function Frame({ children }: { children: ReactNode }) {
             <ProjectSelector />
             {section && (
               <>
-                <span aria-hidden className="hidden sm:inline">/</span>
+                <span aria-hidden className="hidden sm:inline">
+                  /
+                </span>
                 <Link href={section.href} className="hidden text-ink hover:underline sm:inline">
                   {section.label}
                 </Link>
@@ -136,10 +157,12 @@ function Frame({ children }: { children: ReactNode }) {
                 </button>
               </Tooltip>
             )}
-            <Button onClick={() => setSearching(true)} aria-label="Search">
-              <Search size={14} />
-              <span className="hidden text-soft lg:inline">Search</span>
-              <kbd className="hidden font-mono text-[11px] text-soft lg:inline">⌘K</kbd>
+            <Button onClick={() => setSearching(true)} aria-keyshortcuts="Meta+K Control+K">
+              <Search size={14} aria-hidden />
+              <span className="text-soft max-lg:sr-only">Search</span>
+              <kbd aria-hidden className="hidden font-mono text-[11px] text-soft lg:inline">
+                ⌘K
+              </kbd>
             </Button>
             <ThemeToggle />
           </div>
@@ -192,7 +215,10 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: ()
       </nav>
       <div className="mt-auto border-t p-2">
         <DropdownMenu.Root>
-          <DropdownMenu.Trigger className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-raised" aria-label="Account and organization">
+          <DropdownMenu.Trigger
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-raised"
+            aria-label={`Account: ${organization.name} ${user.email}`}
+          >
             <span className="grid size-6 shrink-0 place-items-center rounded-md bg-raised text-xs font-medium">
               {organization.name.charAt(0)}
             </span>
@@ -207,7 +233,12 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: ()
             )}
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
-            <DropdownMenu.Content side="top" align="start" sideOffset={6} className="z-50 min-w-56 rounded-md border bg-surface p-1 shadow-xl">
+            <DropdownMenu.Content
+              side="top"
+              align="start"
+              sideOffset={6}
+              className="z-50 min-w-56 rounded-md border bg-surface p-1 shadow-xl"
+            >
               <DropdownMenu.Label className="px-2 py-1.5 text-xs text-soft">Organizations</DropdownMenu.Label>
               <DropdownMenu.RadioGroup value={organization.id} onValueChange={selectOrganization}>
                 {user.organizations.map((o) => (
@@ -229,7 +260,8 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: ()
   );
 }
 
-const MENU_ITEM = "flex h-8 cursor-pointer items-center gap-2 rounded px-2 text-sm outline-none data-[highlighted]:bg-raised";
+const MENU_ITEM =
+  "flex h-8 cursor-pointer items-center gap-2 rounded px-2 text-sm outline-none data-[highlighted]:bg-raised";
 
 function ProjectSelector() {
   const { projectId, selectProject } = useSession();
@@ -269,14 +301,27 @@ function ThemeToggle() {
 function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const search = { enabled: open, staleTime: 10_000 };
-  const experiments = useQuery({ queryKey: ["palette", "experiments"], queryFn: () => unwrap(api.GET("/api/v1/experiments")), ...search });
-  const agents = useQuery({ queryKey: ["palette", "agents"], queryFn: () => unwrap(api.GET("/api/v1/agents")), ...search });
-  const scenarios = useQuery({ queryKey: ["palette", "scenarios"], queryFn: () => unwrap(api.GET("/api/v1/scenarios")), ...search });
+  const experiments = useQuery({
+    queryKey: ["palette", "experiments"],
+    queryFn: () => unwrap(api.GET("/api/v1/experiments")),
+    ...search,
+  });
+  const agents = useQuery({
+    queryKey: ["palette", "agents"],
+    queryFn: () => unwrap(api.GET("/api/v1/agents")),
+    ...search,
+  });
+  const scenarios = useQuery({
+    queryKey: ["palette", "scenarios"],
+    queryFn: () => unwrap(api.GET("/api/v1/scenarios")),
+    ...search,
+  });
   const go = (href: string) => (): void => {
     onOpenChange(false);
     router.push(href);
   };
-  const group = "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-soft";
+  const group =
+    "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-soft";
   const item = "flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 data-[selected=true]:bg-raised";
   return (
     <Command.Dialog
@@ -286,28 +331,47 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
       overlayClassName="fixed inset-0 z-40 bg-black/60"
       contentClassName="fixed top-[14vh] left-1/2 z-50 w-[min(560px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-lg border bg-surface shadow-xl"
     >
-      <Command.Input autoFocus placeholder="Go to a page, experiment, agent or scenario" className="h-12 w-full border-b bg-transparent px-4 outline-none placeholder:text-soft" />
+      <Command.Input
+        autoFocus
+        placeholder="Go to a page, experiment, agent or scenario"
+        className="h-12 w-full border-b bg-transparent px-4 outline-none placeholder:text-soft"
+      />
       <Command.List className="max-h-80 overflow-y-auto p-1.5">
         <Command.Empty className="px-3 py-6 text-soft">Nothing matches.</Command.Empty>
         <Command.Group heading="Pages" className={group}>
-          <Command.Item className={item} onSelect={go("/experiments/new")}>New experiment</Command.Item>
+          <Command.Item className={item} onSelect={go("/experiments/new")}>
+            New experiment
+          </Command.Item>
           {NAVIGATION.map((n) => (
-            <Command.Item key={n.href} className={item} onSelect={go(n.href)}>{n.label}</Command.Item>
+            <Command.Item key={n.href} className={item} onSelect={go(n.href)}>
+              {n.label}
+            </Command.Item>
           ))}
         </Command.Group>
         <Command.Group heading="Experiments" className={group}>
           {experiments.data?.items.map((e) => (
-            <Command.Item key={e.id} value={`experiment ${e.name} ${e.id}`} className={item} onSelect={go(`/experiments/${e.id}`)}>{e.name}</Command.Item>
+            <Command.Item
+              key={e.id}
+              value={`experiment ${e.name} ${e.id}`}
+              className={item}
+              onSelect={go(`/experiments/${e.id}`)}
+            >
+              {e.name}
+            </Command.Item>
           ))}
         </Command.Group>
         <Command.Group heading="Agents" className={group}>
           {agents.data?.map((a) => (
-            <Command.Item key={a.id} value={`agent ${a.name}`} className={item} onSelect={go(`/agents/${a.id}`)}>{a.name}</Command.Item>
+            <Command.Item key={a.id} value={`agent ${a.name}`} className={item} onSelect={go(`/agents/${a.id}`)}>
+              {a.name}
+            </Command.Item>
           ))}
         </Command.Group>
         <Command.Group heading="Scenarios" className={group}>
           {scenarios.data?.map((s) => (
-            <Command.Item key={s.id} value={`scenario ${s.name}`} className={item} onSelect={go(`/scenarios/${s.id}`)}>{s.name}</Command.Item>
+            <Command.Item key={s.id} value={`scenario ${s.name}`} className={item} onSelect={go(`/scenarios/${s.id}`)}>
+              {s.name}
+            </Command.Item>
           ))}
         </Command.Group>
       </Command.List>

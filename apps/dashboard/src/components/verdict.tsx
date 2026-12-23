@@ -1,4 +1,14 @@
-import { Ban, CircleCheck, CircleDashed, CircleDot, CircleX, Loader, OctagonPause, Unplug, type LucideIcon } from "lucide-react";
+import {
+  Ban,
+  CircleCheck,
+  CircleDashed,
+  CircleDot,
+  CircleX,
+  Loader,
+  OctagonPause,
+  Unplug,
+  type LucideIcon,
+} from "lucide-react";
 import { words, percent } from "@/lib/format";
 import type { Schemas } from "@/lib/api";
 import { cx } from "./ui";

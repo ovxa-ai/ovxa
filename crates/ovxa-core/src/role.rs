@@ -50,12 +50,9 @@ mod tests {
 
     #[test]
     fn viewers_cannot_mutate() {
-        for p in [
-            Permission::Configure,
-            Permission::Execute,
-            Permission::ApproveBudget,
-            Permission::Administer,
-        ] {
+        for p in
+            [Permission::Configure, Permission::Execute, Permission::ApproveBudget, Permission::Administer]
+        {
             assert!(!Role::Viewer.allows(p));
         }
         assert!(Role::Viewer.allows(Permission::Read));

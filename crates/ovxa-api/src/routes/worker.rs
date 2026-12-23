@@ -33,8 +33,9 @@ const MAX_ARTIFACT_BYTES: usize = 100 * 1024 * 1024;
 const MAX_EVENTS_PER_SESSION: i64 = 10_000;
 
 pub fn router() -> OpenApiRouter<AppState> {
-    let upload =
-        OpenApiRouter::new().routes(routes!(upload_artifact)).layer(DefaultBodyLimit::max(MAX_ARTIFACT_BYTES));
+    let upload = OpenApiRouter::new()
+        .routes(routes!(upload_artifact))
+        .layer(DefaultBodyLimit::max(MAX_ARTIFACT_BYTES));
     OpenApiRouter::new()
         .routes(routes!(claim))
         .routes(routes!(started))
@@ -251,7 +252,8 @@ struct ArtifactInfo {
 /// example, an HTML page that the API would later serve.
 fn classify(name: &str) -> Option<(&'static str, &'static str)> {
     let (stem, extension) = name.rsplit_once('.')?;
-    let safe = !stem.is_empty() && name.len() <= 80 && stem.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+    let safe =
+        !stem.is_empty() && name.len() <= 80 && stem.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
     match extension {
         _ if !safe => None,
         "jpg" => Some(("screenshot", "image/jpeg")),
@@ -275,12 +277,17 @@ async fn upload_artifact(
     body: Bytes,
 ) -> ApiResult<StatusCode> {
     let session = scheduler::leased_session(&state, id, lease(&headers)?).await?;
-    let (kind, content_type) = classify(&name)
-        .ok_or_else(|| ApiError::invalid("Artifact names are letters, digits and hyphens plus .jpg, .webm or .zip."))?;
+    let (kind, content_type) = classify(&name).ok_or_else(|| {
+        ApiError::invalid("Artifact names are letters, digits and hyphens plus .jpg, .webm or .zip.")
+    })?;
     let key = ArtifactStore::key(session.org_id, id, &name);
     let sha256: String = Sha256::digest(&body).iter().map(|b| format!("{b:02x}")).collect();
     let size = body.len() as i64;
-    state.artifacts.put(&key, body).await.map_err(|e| ApiError::Unavailable(format!("artifact storage: {e}")))?;
+    state
+        .artifacts
+        .put(&key, body)
+        .await
+        .map_err(|e| ApiError::Unavailable(format!("artifact storage: {e}")))?;
     sqlx::query(
         "INSERT INTO session_artifacts (id, org_id, session_id, kind, name, content_type, size_bytes, sha256, storage_key, event_seq, t_ms)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)

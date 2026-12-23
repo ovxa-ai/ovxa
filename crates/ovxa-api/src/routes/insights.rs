@@ -185,7 +185,8 @@ async fn compare_cohorts(
     let mut scenarios = Vec::with_capacity(shared.len());
     for id in &shared {
         let one = |c: &Cohort| Cohort { scenario_version_ids: vec![*id], ..c.clone() };
-        let (b, c) = (metrics(connection, &one(&baseline)).await?, metrics(connection, &one(&candidate)).await?);
+        let (b, c) =
+            (metrics(connection, &one(&baseline)).await?, metrics(connection, &one(&candidate)).await?);
         let name = sqlx::query_scalar("SELECT name FROM scenario_versions WHERE id = $1")
             .bind(id)
             .fetch_one(&mut *connection)
@@ -248,7 +249,10 @@ struct VersionChange {
 /// Each agent version compared with the version before it, on the scenarios both ran.
 #[utoipa::path(get, path = "/intelligence/regressions", tag = "Intelligence",
     responses((status = 200, body = Vec<VersionChange>)))]
-async fn regressions(State(state): State<AppState>, principal: Principal) -> ApiResult<Json<Vec<VersionChange>>> {
+async fn regressions(
+    State(state): State<AppState>,
+    principal: Principal,
+) -> ApiResult<Json<Vec<VersionChange>>> {
     #[derive(FromRow)]
     struct Pair {
         agent_id: Uuid,
@@ -329,7 +333,8 @@ struct Price {
     source_url: String,
 }
 
-const COST_GROUP: &str = ", count(*) AS sessions, count(*) FILTER (WHERE ev.status = 'PASS') AS verified_successes,
+const COST_GROUP: &str =
+    ", count(*) AS sessions, count(*) FILTER (WHERE ev.status = 'PASS') AS verified_successes,
     coalesce(sum(cost.micros), 0)::bigint AS cost_micros FROM sessions s";
 
 /// Estimated costs in a period.
@@ -426,7 +431,10 @@ async fn set_budget(
 ) -> ApiResult<Json<Budget>> {
     principal.require(Permission::Administer)?;
     let mut tx = state.db.tenant(principal.org_id).await?;
-    sqlx::query("UPDATE organizations SET monthly_budget_micros = $1").bind(body.monthly_limit_micros).execute(&mut *tx).await?;
+    sqlx::query("UPDATE organizations SET monthly_budget_micros = $1")
+        .bind(body.monthly_limit_micros)
+        .execute(&mut *tx)
+        .await?;
     let metadata = json!({ "monthly_limit_micros": body.monthly_limit_micros });
     principal.audit(&mut tx, "budget.changed", ("organization", principal.org_id), metadata).await?;
     let budget = sqlx::query_as(BUDGET).fetch_one(&mut *tx).await?;

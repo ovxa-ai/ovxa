@@ -184,7 +184,12 @@ async fn run_results(
     let mut agents = Vec::with_capacity(versions.len());
     for (agent_version_id, agent_name, version) in versions {
         let cohort = Cohort { agent_version_id: Some(agent_version_id), ..cohort.clone() };
-        agents.push(AgentResults { agent_version_id, agent_name, version, metrics: metrics(&mut tx, &cohort).await? });
+        agents.push(AgentResults {
+            agent_version_id,
+            agent_name,
+            version,
+            metrics: metrics(&mut tx, &cohort).await?,
+        });
     }
     let matrix = sqlx::query_as(const_str(&[
         "SELECT s.agent_version_id, s.scenario_version_id, sv.name AS scenario_name, ev.status, ev.classification,
@@ -284,7 +289,12 @@ async fn export_run(
     Ok(([(CONTENT_TYPE, "text/csv; charset=utf-8".to_owned()), (CONTENT_DISPOSITION, disposition)], csv))
 }
 
-async fn command(state: &AppState, principal: &Principal, id: Uuid, command: RunCommand) -> ApiResult<Json<RunSummary>> {
+async fn command(
+    state: &AppState,
+    principal: &Principal,
+    id: Uuid,
+    command: RunCommand,
+) -> ApiResult<Json<RunSummary>> {
     principal.require(Permission::Execute)?;
     let mut tx = state.db.system().begin().await?;
     // The system role sees every tenant, so the organization is passed on and

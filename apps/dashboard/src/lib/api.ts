@@ -12,7 +12,9 @@ export const storeOrganization = (id: string): void => window.localStorage.setIt
 export const forgetOrganization = (): void => window.localStorage.removeItem(ORGANIZATION_KEY);
 
 /** Same origin; the server forwards /api to the control plane. */
-export const api = createApiClient({ baseUrl: typeof window === "undefined" ? "http://dashboard" : window.location.origin });
+export const api = createApiClient({
+  baseUrl: typeof window === "undefined" ? "http://dashboard" : window.location.origin,
+});
 
 api.use({
   onRequest({ request }) {

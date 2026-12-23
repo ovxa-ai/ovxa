@@ -34,7 +34,7 @@ export class ControlPlane {
 
   /** Not retried here: a claim whose answer got lost expires and is requeued. */
   async claim(body: Schemas["ClaimRequest"]): Promise<Assignment | undefined> {
-    return (await unwrap(this.#client.POST("/internal/worker/v1/claim", { body }))) as Assignment | undefined;
+    return await unwrap(this.#client.POST("/internal/worker/v1/claim", { body }));
   }
 
   session(assignment: Assignment): Session {

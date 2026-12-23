@@ -20,15 +20,31 @@ const VARIANTS = {
 };
 type Variant = keyof typeof VARIANTS;
 
-export function Button({ variant = "secondary", className, ...props }: ComponentProps<"button"> & { variant?: Variant }) {
+export function Button({
+  variant = "secondary",
+  className,
+  ...props
+}: ComponentProps<"button"> & { variant?: Variant }) {
   return <button type="button" className={cx(BUTTON, VARIANTS[variant], className)} {...props} />;
 }
 
-export function ButtonLink({ variant = "secondary", className, ...props }: ComponentProps<typeof Link> & { variant?: Variant }) {
+export function ButtonLink({
+  variant = "secondary",
+  className,
+  ...props
+}: ComponentProps<typeof Link> & { variant?: Variant }) {
   return <Link className={cx(BUTTON, VARIANTS[variant], className)} {...props} />;
 }
 
-export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
@@ -62,7 +78,10 @@ export function Panel({
           {aside && <div className="text-xs text-soft">{aside}</div>}
         </header>
       )}
-      <div className={flush ? "overflow-x-auto" : "p-4"}>{children}</div>
+      {/* A wide table scrolls sideways, so the keyboard has to reach it. */}
+      <div {...(flush && { tabIndex: 0 })} className={flush ? "overflow-x-auto rounded-b-lg" : "p-4"}>
+        {children}
+      </div>
     </section>
   );
 }
@@ -70,16 +89,27 @@ export function Panel({
 export const Table = ({ className, ...props }: ComponentProps<"table">) => (
   <table
     className={cx(
-      "w-full text-left [&_td]:px-4 [&_td]:py-2.5 [&_th]:px-4 [&_th]:py-2 [&_th]:text-xs [&_th]:whitespace-nowrap [&_th]:text-soft [&_thead]:border-b [&_tbody_tr]:border-b [&_tbody_tr:last-child]:border-0",
+      "w-full text-left [&_td]:px-4 [&_td]:py-2.5 max-md:[&_td:first-child]:min-w-40 [&_th]:px-4 [&_th]:py-2 [&_th]:text-xs [&_th]:whitespace-nowrap [&_th]:text-soft [&_thead]:border-b [&_tbody_tr]:border-b [&_tbody_tr:last-child]:border-0",
       className,
     )}
     {...props}
   />
 );
 
-export const INPUT = "h-8 w-full rounded-md border bg-bg px-2.5 text-sm text-ink placeholder:text-soft disabled:opacity-60";
+export const INPUT =
+  "h-8 w-full rounded-md border bg-bg px-2.5 text-sm text-ink placeholder:text-soft disabled:opacity-60";
 
-export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string | undefined; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  error?: string | undefined;
+  children: ReactNode;
+}) {
   return (
     <label className="grid content-start gap-1.5">
       <span className="font-medium">{label}</span>
@@ -179,7 +209,9 @@ export function Dialog({
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
               <RadixDialog.Title className="text-base font-semibold">{title}</RadixDialog.Title>
-              {description && <RadixDialog.Description className="mt-1 text-soft">{description}</RadixDialog.Description>}
+              {description && (
+                <RadixDialog.Description className="mt-1 text-soft">{description}</RadixDialog.Description>
+              )}
             </div>
             <RadixDialog.Close asChild>
               <Button variant="ghost" className="w-8 shrink-0 px-0" aria-label="Close">
@@ -199,7 +231,10 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
     <RadixTooltip.Root>
       <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
       <RadixTooltip.Portal>
-        <RadixTooltip.Content sideOffset={6} className="z-50 max-w-xs rounded-md border bg-raised px-2.5 py-1.5 text-xs text-ink shadow-lg">
+        <RadixTooltip.Content
+          sideOffset={6}
+          className="z-50 max-w-xs rounded-md border bg-raised px-2.5 py-1.5 text-xs text-ink shadow-lg"
+        >
           {content}
         </RadixTooltip.Content>
       </RadixTooltip.Portal>
@@ -229,5 +264,12 @@ export function Stat({ label, value, note }: { label: string; value: ReactNode; 
 
 /** One row of figures separated by hairlines. */
 export const StatRow = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cx("grid gap-px overflow-hidden rounded-lg border bg-line *:bg-surface", className)}>{children}</div>
+  <div
+    className={cx(
+      "grid gap-px overflow-hidden rounded-lg border bg-line *:bg-surface max-lg:*:last:odd:col-span-2",
+      className,
+    )}
+  >
+    {children}
+  </div>
 );

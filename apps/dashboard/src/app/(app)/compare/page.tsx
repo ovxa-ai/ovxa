@@ -27,7 +27,10 @@ function Compare() {
   const router = useRouter();
   const search = useSearchParams();
   const get = (name: string): string | undefined => search.get(name) ?? undefined;
-  const runs = useQuery({ queryKey: ["live", "runs", "compare"], queryFn: () => unwrap(api.GET("/api/v1/runs", { params: { query: { limit: 200 } } })) });
+  const runs = useQuery({
+    queryKey: ["live", "runs", "compare"],
+    queryFn: () => unwrap(api.GET("/api/v1/runs", { params: { query: { limit: 200 } } })),
+  });
   const agents = useQuery({ queryKey: ["agents"], queryFn: () => unwrap(api.GET("/api/v1/agents")) });
   const query = {
     baseline_run_id: get("baseline_run"),
@@ -53,15 +56,33 @@ function Compare() {
     <Panel title={title}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Run">
-          <select className={INPUT} value={get(`${prefix}_run`) ?? ""} onChange={(e) => set(`${prefix}_run`, e.target.value)}>
+          <select
+            className={INPUT}
+            value={get(`${prefix}_run`) ?? ""}
+            onChange={(e) => set(`${prefix}_run`, e.target.value)}
+          >
             <option value="">All runs</option>
-            {runs.data?.items.map((r) => <option key={r.id} value={r.id}>{r.experiment_name}, run {r.number}</option>)}
+            {runs.data?.items.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.experiment_name}, run {r.number}
+              </option>
+            ))}
           </select>
         </Field>
         <Field label="Agent version">
-          <select className={INPUT} value={get(`${prefix}_version`) ?? ""} onChange={(e) => set(`${prefix}_version`, e.target.value)}>
+          <select
+            className={INPUT}
+            value={get(`${prefix}_version`) ?? ""}
+            onChange={(e) => set(`${prefix}_version`, e.target.value)}
+          >
             <option value="">All versions</option>
-            {agents.data?.flatMap((a) => a.versions.map((v) => <option key={v.id} value={v.id}>{a.name} {v.version}</option>))}
+            {agents.data?.flatMap((a) =>
+              a.versions.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {a.name} {v.version}
+                </option>
+              )),
+            )}
           </select>
         </Field>
       </div>
@@ -69,18 +90,29 @@ function Compare() {
   );
   return (
     <>
-      <PageHeader title="Compare" description="Two runs, two agent versions, or a mix. Only scenarios that both sides ran are counted." />
+      <PageHeader
+        title="Compare"
+        description="Two runs, two agent versions, or a mix. Only scenarios that both sides ran are counted."
+      />
       <div className="grid gap-5">
         <div className="grid gap-5 lg:grid-cols-2">
           {side("Baseline", "baseline")}
           {side("Candidate", "candidate")}
         </div>
         {!ready ? (
-          <Panel flush><Empty title="Choose both sides">Pick a run or an agent version for the baseline and for the candidate.</Empty></Panel>
+          <Panel flush>
+            <Empty title="Choose both sides">
+              Pick a run or an agent version for the baseline and for the candidate.
+            </Empty>
+          </Panel>
         ) : report.error ? (
-          <Panel flush><ErrorState error={report.error} /></Panel>
+          <Panel flush>
+            <ErrorState error={report.error} />
+          </Panel>
         ) : !report.data ? (
-          <Panel flush><LoadingRows /></Panel>
+          <Panel flush>
+            <LoadingRows />
+          </Panel>
         ) : (
           <Report report={report.data} />
         )}
@@ -98,25 +130,49 @@ function Report({ report: r }: { report: Schemas["ComparisonReport"] }) {
   ];
   return (
     <>
-      {r.warnings.map((w) => <p key={w} role="note" className="text-warn">{w}</p>)}
-      <Panel title="Reliability" aside={`${r.shared_scenarios} shared scenarios`} flush><ComparisonTable rows={metrics} first="Measure" /></Panel>
+      {r.warnings.map((w) => (
+        <p key={w} role="note" className="text-warn">
+          {w}
+        </p>
+      ))}
+      <Panel title="Reliability" aside={`${r.shared_scenarios} shared scenarios`} flush>
+        <ComparisonTable rows={metrics} first="Measure" />
+      </Panel>
       <Panel title="Verified success by scenario" flush>
         <ComparisonTable rows={r.scenarios.map((s) => [s.name, s.verified_success])} first="Scenario" />
       </Panel>
       <Panel title="Time and cost" aside="Cost is estimated" flush>
         <Table>
-          <thead><tr><th>Measure</th><th>Baseline</th><th>Candidate</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Measure</th>
+              <th>Baseline</th>
+              <th>Candidate</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td>Median duration</td><td>{duration(r.baseline.median_duration_ms)}</td><td>{duration(r.candidate.median_duration_ms)}</td></tr>
-            <tr><td>95% of sessions within</td><td>{duration(r.baseline.p95_duration_ms)}</td><td>{duration(r.candidate.p95_duration_ms)}</td></tr>
-            <tr><td>Cost</td><td>{money(r.baseline.cost_micros)}</td><td>{money(r.candidate.cost_micros)}</td></tr>
+            <tr>
+              <td>Median duration</td>
+              <td>{duration(r.baseline.median_duration_ms)}</td>
+              <td>{duration(r.candidate.median_duration_ms)}</td>
+            </tr>
+            <tr>
+              <td>95% of sessions within</td>
+              <td>{duration(r.baseline.p95_duration_ms)}</td>
+              <td>{duration(r.candidate.p95_duration_ms)}</td>
+            </tr>
+            <tr>
+              <td>Cost</td>
+              <td>{money(r.baseline.cost_micros)}</td>
+              <td>{money(r.candidate.cost_micros)}</td>
+            </tr>
           </tbody>
         </Table>
       </Panel>
       <p className="max-w-3xl text-xs text-soft">
-        A difference counts as better or worse only when its 95% interval (Newcombe) excludes zero and each side has at least 10 sessions.
-        The intervals assume independent sessions. Repeating a deterministic agent on one scenario adds little new information, so its real
-        uncertainty is larger than shown.
+        A difference counts as better or worse only when its 95% interval (Newcombe) excludes zero and each side has at
+        least 10 sessions. The intervals assume independent sessions. Repeating a deterministic agent on one scenario
+        adds little new information, so its real uncertainty is larger than shown.
       </p>
     </>
   );
@@ -127,22 +183,43 @@ const points = (x: number): string => `${x > 0 ? "+" : ""}${(x * 100).toFixed(1)
 function ComparisonTable({ rows, first }: { rows: [string, Schemas["Comparison"]][]; first: string }) {
   return (
     <Table>
-      <thead><tr><th>{first}</th><th>Baseline</th><th>Candidate</th><th>Difference</th><th>Result</th></tr></thead>
+      <thead>
+        <tr>
+          <th>{first}</th>
+          <th>Baseline</th>
+          <th>Candidate</th>
+          <th>Difference</th>
+          <th>Result</th>
+        </tr>
+      </thead>
       <tbody>
         {rows.map(([name, c]) => (
           <tr key={name}>
             <td className="font-medium">{name}</td>
-            <td><Rate label={`${name}, baseline`} value={c.baseline} /></td>
-            <td><Rate label={`${name}, candidate`} value={c.candidate} /></td>
+            <td>
+              <Rate label={`${name}, baseline`} value={c.baseline} />
+            </td>
+            <td>
+              <Rate label={`${name}, candidate`} value={c.candidate} />
+            </td>
             <td className="whitespace-nowrap">
-              {c.difference == null ? <span className="text-soft">–</span> : (
+              {c.difference == null ? (
+                <span className="text-soft">–</span>
+              ) : (
                 <>
                   {points(c.difference)} points
-                  {c.interval && <div className="text-xs text-soft">{points(c.interval.low)} to {points(c.interval.high)}</div>}
+                  {c.interval && (
+                    <div className="text-xs text-soft">
+                      {points(c.interval.low)} to {points(c.interval.high)}
+                    </div>
+                  )}
                 </>
               )}
             </td>
-            <td className={cx("whitespace-nowrap", VERDICTS[c.verdict].tone)} title={c.difference == null ? undefined : `${percent(c.baseline.rate)} to ${percent(c.candidate.rate)}`}>
+            <td
+              className={cx("whitespace-nowrap", VERDICTS[c.verdict].tone)}
+              title={c.difference == null ? undefined : `${percent(c.baseline.rate)} to ${percent(c.candidate.rate)}`}
+            >
               {VERDICTS[c.verdict].label}
             </td>
           </tr>

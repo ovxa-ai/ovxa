@@ -22,13 +22,18 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Serve the API and run the scheduler
-    Serve(Serve),
+    Serve(Box<Serve>),
     /// Apply database migrations
     Migrate(DatabaseUrls),
     /// Create the local demo organization and users if they do not exist
     SeedDemo(SeedDemo),
     /// Print the OpenAPI document
     Openapi,
+    /// Ask a running server on this machine whether it is ready
+    Healthcheck {
+        #[arg(long, default_value = "http://127.0.0.1:4000/ready")]
+        url: String,
+    },
 }
 
 #[derive(Args)]
@@ -103,7 +108,7 @@ struct Serve {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     match Cli::parse().command {
-        Command::Serve(args) => serve(args).await,
+        Command::Serve(args) => serve(*args).await,
         Command::Migrate(urls) => {
             migrate(&urls.admin_database_url, &urls.app_database_url, &urls.system_database_url)
                 .await
@@ -117,15 +122,21 @@ async fn main() -> anyhow::Result<()> {
             writeln!(out, "{}", routes::openapi().to_pretty_json()?)?;
             Ok(())
         }
+        Command::Healthcheck { url } => {
+            let client = reqwest::Client::builder().no_proxy().build()?;
+            client.get(url).send().await?.error_for_status()?;
+            Ok(())
+        }
     }
 }
 
 async fn seed_demo(args: SeedDemo) -> anyhow::Result<()> {
     let db = Database::connect(&args.app_database_url, &args.system_database_url, 1).await?;
     let mut tx = db.system().begin().await?;
-    let exists: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM users WHERE email = 'demo@ovxa.local')")
-        .fetch_one(&mut *tx)
-        .await?;
+    let exists: bool =
+        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM users WHERE email = 'demo@ovxa.local')")
+            .fetch_one(&mut *tx)
+            .await?;
     if exists {
         println!("The demo organization already exists.");
         return Ok(());
@@ -135,16 +146,23 @@ async fn seed_demo(args: SeedDemo) -> anyhow::Result<()> {
     let org = provision::create_organization(&mut tx, "Local demo", "local-demo", owner).await?;
     provision::add_member(&mut tx, org, viewer, "viewer").await?;
     tx.commit().await?;
-    println!("Created demo@ovxa.local (owner) and viewer@ovxa.local (read only). The password is OVXA_DEMO_PASSWORD.");
+    println!(
+        "Created demo@ovxa.local (owner) and viewer@ovxa.local (read only). The password is OVXA_DEMO_PASSWORD."
+    );
     Ok(())
 }
 
 async fn serve(args: Serve) -> anyhow::Result<()> {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
     let logs = tracing_subscriber::fmt().with_env_filter(filter);
-    if args.log_json { logs.json().init() } else { logs.init() }
+    if args.log_json {
+        logs.json().init()
+    } else {
+        logs.init()
+    }
 
-    for (name, value) in [("OVXA_SIGNING_KEY", &args.signing_key), ("OVXA_WORKER_TOKEN", &args.worker_token)] {
+    for (name, value) in [("OVXA_SIGNING_KEY", &args.signing_key), ("OVXA_WORKER_TOKEN", &args.worker_token)]
+    {
         anyhow::ensure!(value.len() >= 32, "{name} must have at least 32 characters");
     }
     if args.insecure_cookies {

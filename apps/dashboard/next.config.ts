@@ -11,19 +11,21 @@ const config: NextConfig = {
   // The browser only talks to this origin, so the session cookie stays
   // first-party. Compression would hold back the live event stream.
   compress: false,
-  rewrites: async () => [
-    { source: "/api/:path*", destination: `${process.env["OVXA_API_URL"] ?? "http://localhost:4000"}/api/:path*` },
-  ],
-  headers: async () => [
-    {
-      source: "/:path*",
-      headers: [
-        { key: "x-content-type-options", value: "nosniff" },
-        { key: "referrer-policy", value: "same-origin" },
-        { key: "content-security-policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
-      ],
-    },
-  ],
+  rewrites: () =>
+    Promise.resolve([
+      { source: "/api/:path*", destination: `${process.env["OVXA_API_URL"] ?? "http://localhost:4000"}/api/:path*` },
+    ]),
+  headers: () =>
+    Promise.resolve([
+      {
+        source: "/:path*",
+        headers: [
+          { key: "x-content-type-options", value: "nosniff" },
+          { key: "referrer-policy", value: "same-origin" },
+          { key: "content-security-policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+        ],
+      },
+    ]),
 };
 
 export default config;

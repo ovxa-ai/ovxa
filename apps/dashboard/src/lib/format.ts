@@ -14,13 +14,18 @@ export function parseDollars(text: string): number | undefined {
 export const minorUnits = (minor: number, currency: string): string =>
   (minor / 100).toLocaleString("en-US", { style: "currency", currency });
 
+/** Never shows an imperfect rate as 0% or 100%. */
 export const percent = (rate: number | null | undefined): string =>
-  rate == null ? "No data" : `${(rate * 100).toFixed(rate === 1 || rate === 0 ? 0 : 1)}%`;
+  rate == null
+    ? "No data"
+    : rate === 0 || rate === 1
+      ? `${rate * 100}%`
+      : `${Math.min(99.9, Math.max(0.1, rate * 100)).toFixed(1)}%`;
 
 export function duration(ms: number | null | undefined): string {
   if (ms == null) return "–";
   if (ms < 1_000) return `${Math.round(ms)} ms`;
-  if (ms < 60_000) return `${(ms / 1_000).toFixed(1)} s`;
+  if (ms < 59_950) return `${(ms / 1_000).toFixed(1)} s`;
   const seconds = Math.round(ms / 1_000);
   if (seconds < 3_600) return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
   return `${Math.floor(seconds / 3_600)} h ${Math.floor((seconds % 3_600) / 60)} min`;
@@ -36,7 +41,8 @@ export function clock(ms: number): string {
 export const dateTime = (iso: string): string =>
   new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export const count = (n: number, one: string, many = `${one}s`): string => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+export const count = (n: number, one: string, many = `${one}s`): string =>
+  `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** `DUPLICATE_OPERATION` or `confirm_booking` as words. */
 export function words(identifier: string): string {

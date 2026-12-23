@@ -72,6 +72,7 @@ export class RecordingTools implements BrowserTools {
       // `noWaitAfter` keeps the click from waiting for a response that may never come.
       const [result] = await Promise.all([
         navigation,
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- its replacement is not the default yet
         target.click({ timeout: ELEMENT_TIMEOUT_MS, noWaitAfter: true }),
       ]);
       if (result.kind === "loaded") await this.page.waitForLoadState("load");
@@ -140,6 +141,7 @@ export class RecordingTools implements BrowserTools {
         type: "jpeg",
         quality: 70,
         timeout: 5_000,
+        maskColor: "#98a2b3",
         mask: [this.page.locator("input[type=password]")],
       });
     } catch {

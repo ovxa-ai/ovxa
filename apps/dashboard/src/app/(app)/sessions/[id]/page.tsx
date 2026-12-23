@@ -23,7 +23,8 @@ export default function SessionPage() {
     queryKey: ["session", id],
     queryFn: () => unwrap(api.GET("/api/v1/sessions/{id}", { params })),
     staleTime: Infinity,
-    refetchInterval: (q) => (q.state.data && ["PROVISIONING", "RUNNING", "EVALUATING"].includes(q.state.data.session.state) ? 1_500 : false),
+    refetchInterval: (q) =>
+      q.state.data && ["PROVISIONING", "RUNNING", "EVALUATING"].includes(q.state.data.session.state) ? 1_500 : false,
   });
   return <Loaded query={query}>{(replay) => <SessionReplay replay={replay} />}</Loaded>;
 }
@@ -55,10 +56,23 @@ function SessionReplay({ replay }: { replay: Replay }) {
       <Claim replay={replay} />
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid min-w-0 gap-5">
-          <Player replay={replay} timeline={timeline} timeMs={timeMs} onTime={setTimeMs} seekRef={seek} failure={failure} />
+          <Player
+            replay={replay}
+            timeline={timeline}
+            timeMs={timeMs}
+            onTime={setTimeMs}
+            seekRef={seek}
+            failure={failure}
+          />
           <Details replay={replay} onSeek={(ms) => seek.current(ms)} />
         </div>
-        <Timeline timeline={timeline} timeMs={timeMs} failure={failure} onSeek={(ms) => seek.current(ms)} live={!evaluation} />
+        <Timeline
+          timeline={timeline}
+          timeMs={timeMs}
+          failure={failure}
+          onSeek={(ms) => seek.current(ms)}
+          live={!evaluation}
+        />
       </div>
     </>
   );
@@ -79,7 +93,10 @@ function Claim({ replay }: { replay: Replay }) {
         : "Nothing changed";
   const cell = "bg-surface px-5 py-4";
   return (
-    <section aria-label="Claim and verification" className="grid gap-px overflow-hidden rounded-lg border bg-line md:grid-cols-3">
+    <section
+      aria-label="Claim and verification"
+      className="grid gap-px overflow-hidden rounded-lg border bg-line md:grid-cols-3"
+    >
       <div className={cell}>
         <h2 className="text-xs text-soft">Agent said</h2>
         <p className="mt-1 text-base font-semibold">{evaluation ? reported(report?.outcome) : "Not finished"}</p>
@@ -89,12 +106,16 @@ function Claim({ replay }: { replay: Replay }) {
         <h2 className="text-xs text-soft">Backend shows</h2>
         <p className="mt-1 text-base font-semibold">{backend}</p>
         <p className="mt-0.5 text-soft">
-          {outcome ? `Read by OVXA from the ${outcome.source}, not from the agent.` : "OVXA reads the backend when the session ends."}
+          {outcome
+            ? `Read by OVXA from the ${outcome.source}, not from the agent.`
+            : "OVXA reads the backend when the session ends."}
         </p>
       </div>
       <div className={cell}>
         <h2 className="text-xs text-soft">Verdict</h2>
-        <p className="mt-1 text-base font-semibold">{evaluation ? <Verdict status={evaluation.status} /> : <StateTag state={session.state} />}</p>
+        <p className="mt-1 text-base font-semibold">
+          {evaluation ? <Verdict status={evaluation.status} /> : <StateTag state={session.state} />}
+        </p>
         {evaluation && (
           <p className="mt-0.5 text-soft">
             {evaluation.findings.map(finding).join(". ")}. {evaluation.score}% of weighted checks passed.
@@ -105,9 +126,17 @@ function Claim({ replay }: { replay: Replay }) {
   );
 }
 
+const RECORDER_DELAY_MS = 100;
 const SPEEDS = [0.25, 0.5, 1, 2, 4];
 
-function Player({ replay, timeline, timeMs, onTime, seekRef, failure }: {
+function Player({
+  replay,
+  timeline,
+  timeMs,
+  onTime,
+  seekRef,
+  failure,
+}: {
   replay: Replay;
   timeline: Schemas["SessionEvent"][];
   timeMs: number;
@@ -121,8 +150,9 @@ function Player({ replay, timeline, timeMs, onTime, seekRef, failure }: {
   const [broken, setBroken] = useState(false);
   const source = replay.artifacts.find((a) => a.kind === "video");
   const screenshots = replay.artifacts.filter((a) => a.kind === "screenshot");
-  // Event time and video time differ by the moment the recording started.
-  const offset = replay.video_offset_ms ?? 0;
+  // Event time and video time differ by the moment the recording started. The
+  // recorder's first frame also arrives late: 40 to 90 ms when measured.
+  const offset = (replay.video_offset_ms ?? 0) + RECORDER_DELAY_MS;
   const lastEvent = replay.events.at(-1)?.t_ms ?? 0;
   const length = Math.max(replay.session.duration_ms ?? 0, lastEvent, 1);
   const [width, height] = (replay.viewport ?? "1280x800").split("x").map(Number) as [number, number];
@@ -181,7 +211,11 @@ function Player({ replay, timeline, timeMs, onTime, seekRef, failure }: {
           />
         ) : screenshot ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={screenshot.url} alt={`Browser after ${words(screenshot.name)}`} className="size-full object-contain" />
+          <img
+            src={screenshot.url}
+            alt={`Browser after ${words(screenshot.name)}`}
+            className="size-full object-contain"
+          />
         ) : (
           <p className="grid size-full place-items-center text-soft">No recording yet</p>
         )}
@@ -215,7 +249,10 @@ function Player({ replay, timeline, timeMs, onTime, seekRef, failure }: {
             <span
               key={e.seq}
               aria-hidden
-              className={cx("absolute bottom-[-5px] h-1.5 w-0.5", e.seq === failure?.seq ? "bg-critical" : e.kind === "action" ? "bg-soft/70" : "bg-info")}
+              className={cx(
+                "absolute bottom-[-5px] h-1.5 w-0.5",
+                e.seq === failure?.seq ? "bg-critical" : e.kind === "action" ? "bg-soft/70" : "bg-info",
+              )}
               style={{ left: `calc(8px + (100% - 16px) * ${Math.min(1, e.t_ms / length)})` }}
             />
           ))}
@@ -224,10 +261,20 @@ function Player({ replay, timeline, timeMs, onTime, seekRef, failure }: {
           <Button onClick={toggle} disabled={!useVideo} aria-label={playing ? "Pause" : "Play"} className="w-9 px-0">
             {playing ? <Pause size={15} /> : <Play size={15} />}
           </Button>
-          <Button onClick={() => go(timeline[index - 1]?.t_ms ?? 0)} disabled={index <= 0} aria-label="Previous action" className="w-9 px-0">
+          <Button
+            onClick={() => go(timeline[index - 1]?.t_ms ?? 0)}
+            disabled={index <= 0}
+            aria-label="Previous action"
+            className="w-9 px-0"
+          >
             <ChevronLeft size={16} />
           </Button>
-          <Button onClick={() => go(timeline[index + 1]?.t_ms)} disabled={index >= timeline.length - 1} aria-label="Next action" className="w-9 px-0">
+          <Button
+            onClick={() => go(timeline[index + 1]?.t_ms)}
+            disabled={index >= timeline.length - 1}
+            aria-label="Next action"
+            className="w-9 px-0"
+          >
             <ChevronRight size={16} />
           </Button>
           <select
@@ -240,15 +287,29 @@ function Player({ replay, timeline, timeMs, onTime, seekRef, failure }: {
               if (video.current) video.current.playbackRate = Number(e.target.value);
             }}
           >
-            {SPEEDS.map((v) => <option key={v} value={v}>{v}×</option>)}
+            {SPEEDS.map((v) => (
+              <option key={v} value={v}>
+                {v}×
+              </option>
+            ))}
           </select>
-          <span className="font-mono text-xs text-soft tabular-nums">{clock(timeMs)} / {clock(length)}</span>
-          <span className="min-w-0 truncate" aria-live="off">{current ? words(current.name) : "Start"}</span>
+          <span className="font-mono text-xs text-soft tabular-nums">
+            {clock(timeMs)} / {clock(length)}
+          </span>
+          <span className="min-w-0 truncate" aria-live="off">
+            {current ? words(current.name) : "Start"}
+          </span>
           {failure && (
-            <Button variant="danger" className="ml-auto" onClick={() => go(failure.t_ms)}>Jump to failure</Button>
+            <Button variant="danger" className="ml-auto" onClick={() => go(failure.t_ms)}>
+              Jump to failure
+            </Button>
           )}
         </div>
-        {broken && <p role="alert" className="text-warn">The video could not be played, so screenshots are shown. Reload the page if its link expired.</p>}
+        {broken && (
+          <p role="alert" className="text-warn">
+            The video could not be played, so screenshots are shown. Reload the page if its link expired.
+          </p>
+        )}
       </div>
     </section>
   );
@@ -256,7 +317,13 @@ function Player({ replay, timeline, timeMs, onTime, seekRef, failure }: {
 
 const DOT: Record<string, string> = { decision: "bg-info", report: "bg-ink", error: "bg-critical", blocked: "bg-warn" };
 
-function Timeline({ timeline, timeMs, failure, onSeek, live }: {
+function Timeline({
+  timeline,
+  timeMs,
+  failure,
+  onSeek,
+  live,
+}: {
   timeline: Schemas["SessionEvent"][];
   timeMs: number;
   failure: Schemas["SessionEvent"] | undefined;
@@ -275,21 +342,38 @@ function Timeline({ timeline, timeMs, failure, onSeek, live }: {
       <ol ref={list} className="relative max-h-[720px] overflow-y-auto py-1">
         {timeline.map((e, i) => {
           const detail = e.detail as Record<string, unknown>;
-          const text = [detail["reason"], detail["error"], detail["message"], detail["summary"], detail["url"], detail["value"], detail["path"]].find(
-            (v): v is string => typeof v === "string" && v !== "",
-          );
+          const text = [
+            detail["reason"],
+            detail["error"],
+            detail["message"],
+            detail["summary"],
+            detail["url"],
+            detail["value"],
+            detail["path"],
+          ].find((v): v is string => typeof v === "string" && v !== "");
           return (
             <li key={e.seq}>
               <button
                 type="button"
                 aria-current={i === index ? "step" : undefined}
                 onClick={() => onSeek(e.t_ms)}
-                className={cx("grid w-full grid-cols-[44px_10px_1fr] items-baseline gap-2 px-4 py-1.5 text-left outline-offset-[-2px]", i === index ? "bg-raised" : "hover:bg-raised/50")}
+                className={cx(
+                  "grid w-full grid-cols-[44px_10px_1fr] items-baseline gap-2 px-4 py-1.5 text-left outline-offset-[-2px]",
+                  i === index ? "bg-raised" : "hover:bg-raised/50",
+                )}
               >
                 <span className="font-mono text-[11px] text-soft tabular-nums">{clock(e.t_ms)}</span>
-                <span aria-hidden className={cx("size-1.5 rounded-full", e.seq === failure?.seq ? "bg-critical" : (DOT[e.kind] ?? "bg-soft/60"))} />
+                <span
+                  aria-hidden
+                  className={cx(
+                    "size-1.5 rounded-full",
+                    e.seq === failure?.seq ? "bg-critical" : (DOT[e.kind] ?? "bg-soft/60"),
+                  )}
+                />
                 <span className="min-w-0">
-                  <span className={cx("block", e.kind === "action" ? "font-medium" : "text-soft")}>{e.kind === "report" ? "Reported the outcome" : words(e.name)}</span>
+                  <span className={cx("block", e.kind === "action" ? "font-medium" : "text-soft")}>
+                    {e.kind === "report" ? "Reported the outcome" : words(e.name)}
+                  </span>
                   {text && <span className="block text-xs break-words text-soft">{text}</span>}
                 </span>
               </button>
@@ -302,7 +386,8 @@ function Timeline({ timeline, timeMs, failure, onSeek, live }: {
 }
 
 function Details({ replay, onSeek }: { replay: Replay; onSeek: (ms: number) => void }) {
-  const tab = "h-10 border-b-2 border-transparent px-1 text-soft hover:text-ink data-[state=active]:border-accent data-[state=active]:text-ink";
+  const tab =
+    "h-10 border-b-2 border-transparent px-1 text-soft hover:text-ink data-[state=active]:border-accent data-[state=active]:text-ink";
   const tabs: [string, string, ReactNode][] = [
     ["checks", "Checks", <Checks key="c" replay={replay} onSeek={onSeek} />],
     ["backend", "Backend state", <Backend key="b" replay={replay} />],
@@ -312,9 +397,17 @@ function Details({ replay, onSeek }: { replay: Replay; onSeek: (ms: number) => v
   return (
     <Tabs.Root defaultValue="checks" className="min-w-0 rounded-lg border bg-surface">
       <Tabs.List className="flex gap-5 overflow-x-auto border-b px-4" aria-label="Evidence">
-        {tabs.map(([value, label]) => <Tabs.Trigger key={value} value={value} className={cx(tab, "whitespace-nowrap")}>{label}</Tabs.Trigger>)}
+        {tabs.map(([value, label]) => (
+          <Tabs.Trigger key={value} value={value} className={cx(tab, "whitespace-nowrap")}>
+            {label}
+          </Tabs.Trigger>
+        ))}
       </Tabs.List>
-      {tabs.map(([value, , content]) => <Tabs.Content key={value} value={value} className="overflow-x-auto">{content}</Tabs.Content>)}
+      {tabs.map(([value, , content]) => (
+        <Tabs.Content key={value} value={value} className="overflow-x-auto">
+          {content}
+        </Tabs.Content>
+      ))}
     </Tabs.Root>
   );
 }
@@ -336,11 +429,18 @@ function Checks({ replay, onSeek }: { replay: Replay; onSeek: (ms: number) => vo
   return (
     <>
       {assertions.length === 0 ? (
-        <Empty title={finding(evaluation.classification)}>{replay.error_message ?? "There was no evidence to check."}</Empty>
+        <Empty title={finding(evaluation.classification)}>
+          {replay.error_message ?? "There was no evidence to check."}
+        </Empty>
       ) : (
         <Table>
           <thead>
-            <tr><th>Check</th><th>Expected</th><th>Observed</th><th>Explanation</th></tr>
+            <tr>
+              <th>Check</th>
+              <th>Expected</th>
+              <th>Observed</th>
+              <th>Explanation</th>
+            </tr>
           </thead>
           <tbody>
             {assertions.map((a, i) => {
@@ -348,7 +448,10 @@ function Checks({ replay, onSeek }: { replay: Replay; onSeek: (ms: number) => vo
               return (
                 <tr key={i} className="align-top">
                   <td className="whitespace-nowrap">
-                    <Verdict status={a.passed ? "PASS" : a.required ? "FAIL" : "PARTIAL"} className="mr-2 [&]:text-xs" />
+                    <Verdict
+                      status={a.passed ? "PASS" : a.required ? "FAIL" : "PARTIAL"}
+                      className="mr-2 [&]:text-xs"
+                    />
                     <div className="font-medium">{check(a.assertion)}</div>
                     {!a.required && <div className="text-xs text-soft">Optional</div>}
                   </td>
@@ -359,7 +462,16 @@ function Checks({ replay, onSeek }: { replay: Replay; onSeek: (ms: number) => vo
                     <div className="text-xs text-soft">
                       From {a.evidence_source}
                       {event && (
-                        <>, <button type="button" className="underline underline-offset-2 hover:text-ink" onClick={() => onSeek(event.t_ms)}>see it at {clock(event.t_ms)}</button></>
+                        <>
+                          ,{" "}
+                          <button
+                            type="button"
+                            className="underline underline-offset-2 hover:text-ink"
+                            onClick={() => onSeek(event.t_ms)}
+                          >
+                            see it at {clock(event.t_ms)}
+                          </button>
+                        </>
                       )}
                     </div>
                   </td>
@@ -372,7 +484,8 @@ function Checks({ replay, onSeek }: { replay: Replay; onSeek: (ms: number) => vo
       <div className="flex flex-wrap items-center gap-3 border-t px-4 py-3 text-xs text-soft">
         <span>
           Evaluator {evaluation.evaluator_version}, {dateTime(evaluation.created_at)}.
-          {previous.length > 0 && ` Earlier verdicts: ${previous.map((p) => `${words(p.status)} (${p.evaluator_version})`).join(", ")}.`}
+          {previous.length > 0 &&
+            ` Earlier verdicts: ${previous.map((p) => `${words(p.status)} (${p.evaluator_version})`).join(", ")}.`}
         </span>
         {organization.can_execute && (
           <Button className="ml-auto h-7" disabled={reevaluate.isPending} onClick={() => reevaluate.mutate()}>
@@ -387,19 +500,47 @@ function Checks({ replay, onSeek }: { replay: Replay; onSeek: (ms: number) => vo
 
 function Backend({ replay }: { replay: Replay }) {
   const { outcome } = replay;
-  if (!outcome) return <Empty title="No backend state">OVXA reads it when the session ends. Without it, a session is never judged a success.</Empty>;
+  if (!outcome)
+    return (
+      <Empty title="No backend state">
+        OVXA reads it when the session ends. Without it, a session is never judged a success.
+      </Empty>
+    );
   const { reservations, payments, operations } = outcome.state;
   return (
     <div className="grid gap-px">
       <Table>
-        <thead><tr><th>Reservation</th><th>Hotel</th><th>Dates</th><th>Adults</th><th>Cancellation</th><th>Total</th><th>Status</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Reservation</th>
+            <th>Hotel</th>
+            <th>Dates</th>
+            <th>Adults</th>
+            <th>Cancellation</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
         <tbody>
-          {reservations.length === 0 && <tr><td colSpan={7} className="text-soft">There are no reservations.</td></tr>}
+          {reservations.length === 0 && (
+            <tr>
+              <td colSpan={7} className="text-soft">
+                There are no reservations.
+              </td>
+            </tr>
+          )}
           {reservations.map((r) => (
             <tr key={r.id}>
-              <td className="font-mono text-xs whitespace-nowrap">{r.reference}{r.from_fixture && <div className="font-sans text-soft">Existed before</div>}</td>
-              <td>{r.hotel_name}, {r.destination}</td>
-              <td className="whitespace-nowrap">{r.check_in} to {r.check_out}</td>
+              <td className="font-mono text-xs whitespace-nowrap">
+                {r.reference}
+                {r.from_fixture && <div className="font-sans text-soft">Existed before</div>}
+              </td>
+              <td>
+                {r.hotel_name}, {r.destination}
+              </td>
+              <td className="whitespace-nowrap">
+                {r.check_in} to {r.check_out}
+              </td>
               <td>{r.adults}</td>
               <td className="whitespace-nowrap">{words(r.cancellation_policy)}</td>
               <td>{minorUnits(r.total_minor, r.currency)}</td>
@@ -409,9 +550,24 @@ function Backend({ replay }: { replay: Replay }) {
         </tbody>
       </Table>
       <div className="grid gap-1 border-t px-4 py-3 text-soft">
-        <p>Payments (simulated): {payments.length === 0 ? "none" : payments.map((p) => `${minorUnits(p.amount_minor, p.currency)} ${p.status}`).join(", ")}.</p>
-        <p>Operations: {operations.length === 0 ? "none" : operations.map((o) => `${words(o.operation)} ${o.reference ?? ""}`.trim()).join(", ")}.</p>
-        <p className="text-xs">Read {dateTime(outcome.captured_at)} after the sandbox was sealed. SHA-256 <span className="font-mono break-all">{outcome.content_hash}</span></p>
+        <p>
+          Payments (simulated):{" "}
+          {payments.length === 0
+            ? "none"
+            : payments.map((p) => `${minorUnits(p.amount_minor, p.currency)} ${p.status}`).join(", ")}
+          .
+        </p>
+        <p>
+          Operations:{" "}
+          {operations.length === 0
+            ? "none"
+            : operations.map((o) => `${words(o.operation)} ${o.reference ?? ""}`.trim()).join(", ")}
+          .
+        </p>
+        <p className="text-xs">
+          Read {dateTime(outcome.captured_at)} after the sandbox was sealed. SHA-256{" "}
+          <span className="font-mono break-all">{outcome.content_hash}</span>
+        </p>
       </div>
     </div>
   );
@@ -426,21 +582,32 @@ function Files({ replay, onSeek }: { replay: Replay; onSeek: (ms: number) => voi
       <ul className="flex flex-wrap gap-2">
         {files.map((f) => (
           <li key={f.id}>
-            <a className="inline-flex h-8 items-center gap-1.5 rounded-md border px-3 hover:bg-raised" href={f.url} download={f.name}>
-              <Download size={14} aria-hidden /> {f.kind === "trace" ? "Playwright trace" : "Video"} <span className="text-soft">{(f.size_bytes / 1_048_576).toFixed(1)} MB</span>
+            <a
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border px-3 hover:bg-raised"
+              href={f.url}
+              download={f.name}
+            >
+              <Download size={14} aria-hidden /> {f.kind === "trace" ? "Playwright trace" : "Video"}{" "}
+              <span className="text-soft">{(f.size_bytes / 1_048_576).toFixed(1)} MB</span>
             </a>
           </li>
         ))}
       </ul>
       {files.some((f) => f.kind === "trace") && (
-        <p className="text-xs text-soft">Open the trace with <code className="font-mono text-ink">npx playwright show-trace trace.zip</code></p>
+        <p className="text-xs text-soft">
+          Open the trace with <code className="font-mono text-ink">npx playwright show-trace trace.zip</code>
+        </p>
       )}
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {screenshots.map((a) => {
           const event = replay.events.find((e) => e.seq === a.event_seq);
           return (
             <li key={a.id}>
-              <button type="button" className="block w-full overflow-hidden rounded-md border text-left hover:border-soft" onClick={() => onSeek(event?.t_ms ?? 0)}>
+              <button
+                type="button"
+                className="block w-full overflow-hidden rounded-md border text-left hover:border-soft"
+                onClick={() => onSeek(event?.t_ms ?? 0)}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={a.url} alt="" loading="lazy" className="aspect-[8/5] w-full object-cover object-top" />
                 <span className="block truncate px-2 py-1 text-xs">{event ? words(event.name) : a.name}</span>
@@ -457,17 +624,39 @@ function Cost({ replay }: { replay: Replay }) {
   if (replay.costs.length === 0) return <Empty title="No cost recorded" />;
   return (
     <Table>
-      <thead><tr><th>Item</th><th>Billed quantity</th><th>Amount</th><th>Price source</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Billed quantity</th>
+          <th>Amount</th>
+          <th>Price source</th>
+        </tr>
+      </thead>
       <tbody>
         {replay.costs.map((c) => (
           <tr key={c.unit}>
-            <td>{c.provider.toUpperCase()} {c.service}, {c.region}</td>
-            <td>{c.quantity} {c.unit === "vcpu_second" ? "vCPU seconds" : "GB seconds"}</td>
-            <td>{money(c.amount_micros)}{c.status === "ESTIMATED" && <Estimated />}</td>
-            <td><a className="underline underline-offset-2" href={c.source_url} target="_blank" rel="noreferrer">List price of {c.effective_date}</a></td>
+            <td>
+              {c.provider.toUpperCase()} {c.service}, {c.region}
+            </td>
+            <td>
+              {c.quantity} {c.unit === "vcpu_second" ? "vCPU seconds" : "GB seconds"}
+            </td>
+            <td>
+              {money(c.amount_micros)}
+              {c.status === "ESTIMATED" && <Estimated />}
+            </td>
+            <td>
+              <a className="underline underline-offset-2" href={c.source_url} target="_blank" rel="noreferrer">
+                List price of {c.effective_date}
+              </a>
+            </td>
           </tr>
         ))}
-        <tr><td colSpan={4} className="text-soft">Measured duration {duration(replay.session.duration_ms)}. Fargate bills at least one minute per task.</td></tr>
+        <tr>
+          <td colSpan={4} className="text-soft">
+            Measured duration {duration(replay.session.duration_ms)}. Fargate bills at least one minute per task.
+          </td>
+        </tr>
       </tbody>
     </Table>
   );

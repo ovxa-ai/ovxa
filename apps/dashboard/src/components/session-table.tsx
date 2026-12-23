@@ -5,7 +5,13 @@ import { Table } from "./ui";
 import { finding, reported, StateTag, Verdict } from "./verdict";
 
 /** What the agent said next to what the backend showed. */
-export function SessionTable({ sessions, showExperiment = true }: { sessions: Schemas["SessionSummary"][]; showExperiment?: boolean }) {
+export function SessionTable({
+  sessions,
+  showExperiment = true,
+}: {
+  sessions: Schemas["SessionSummary"][];
+  showExperiment?: boolean;
+}) {
   return (
     <Table>
       <thead>
@@ -34,7 +40,9 @@ export function SessionTable({ sessions, showExperiment = true }: { sessions: Sc
             <td className="whitespace-nowrap">
               {s.agent_name} <span className="text-soft">{s.agent_version}</span>
             </td>
-            <td className="whitespace-nowrap">{s.status ? reported(s.reported_outcome) : <span className="text-soft">–</span>}</td>
+            <td className="whitespace-nowrap">
+              {s.status ? reported(s.reported_outcome) : <span className="text-soft">–</span>}
+            </td>
             <td>
               {s.status ? (
                 <>

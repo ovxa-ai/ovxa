@@ -78,6 +78,8 @@ export const deterministicForm: AgentAdapter = {
   validateConfiguration: (config) =>
     config.on_unconfirmed === "assume_success" && !config.verify_total_before_paying
       ? []
-      : ["The form agent never reads results, so it only supports on_unconfirmed=assume_success and verify_total_before_paying=false."],
+      : [
+          "The form agent never reads results, so it only supports on_unconfirmed=assume_success and verify_total_before_paying=false.",
+        ],
   initialize: (task, config, tools) => new FormAgentSession(task, config, tools),
 };

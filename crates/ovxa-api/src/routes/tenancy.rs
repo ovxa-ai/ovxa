@@ -50,7 +50,10 @@ struct NewOrganization {
 
 /// Organizations the signed-in user belongs to.
 #[utoipa::path(get, path = "/organizations", tag = "Tenancy", responses((status = 200, body = Vec<Organization>)))]
-async fn list_organizations(State(state): State<AppState>, user: SignedInUser) -> ApiResult<Json<Vec<Organization>>> {
+async fn list_organizations(
+    State(state): State<AppState>,
+    user: SignedInUser,
+) -> ApiResult<Json<Vec<Organization>>> {
     let rows = sqlx::query_as(
         "SELECT o.id, o.name, o.slug, o.max_concurrency, o.created_at
          FROM organizations o JOIN memberships m ON m.org_id = o.id WHERE m.user_id = $1 ORDER BY o.name",
@@ -115,7 +118,8 @@ async fn get_project(
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<Project>> {
     let mut tx = state.db.tenant(principal.org_id).await?;
-    let row = sqlx::query_as(const_str(&[PROJECT, " WHERE p.id = $1"])).bind(id).fetch_optional(&mut *tx).await?;
+    let row =
+        sqlx::query_as(const_str(&[PROJECT, " WHERE p.id = $1"])).bind(id).fetch_optional(&mut *tx).await?;
     row.map(Json).ok_or(ApiError::NotFound("Project"))
 }
 
@@ -158,14 +162,16 @@ async fn insert_environment(
     application: &str,
 ) -> ApiResult<Uuid> {
     let id = Uuid::now_v7();
-    sqlx::query("INSERT INTO environments (id, org_id, project_id, name, application) VALUES ($1, $2, $3, $4, $5)")
-        .bind(id)
-        .bind(org)
-        .bind(project)
-        .bind(name)
-        .bind(application)
-        .execute(connection)
-        .await?;
+    sqlx::query(
+        "INSERT INTO environments (id, org_id, project_id, name, application) VALUES ($1, $2, $3, $4, $5)",
+    )
+    .bind(id)
+    .bind(org)
+    .bind(project)
+    .bind(name)
+    .bind(application)
+    .execute(connection)
+    .await?;
     Ok(id)
 }
 
@@ -178,7 +184,10 @@ struct ApplicationInfo {
 
 /// Synthetic applications this server is authorized to test.
 #[utoipa::path(get, path = "/applications", tag = "Tenancy", responses((status = 200, body = Vec<ApplicationInfo>)))]
-async fn list_applications(State(state): State<AppState>, _principal: Principal) -> Json<Vec<ApplicationInfo>> {
+async fn list_applications(
+    State(state): State<AppState>,
+    _principal: Principal,
+) -> Json<Vec<ApplicationInfo>> {
     let info = |(key, a): (&String, &crate::applications::Application)| ApplicationInfo {
         key: key.clone(),
         name: a.name.clone(),
@@ -205,11 +214,16 @@ struct NewEnvironment {
 }
 
 #[utoipa::path(get, path = "/environments", tag = "Tenancy", responses((status = 200, body = Vec<Environment>)))]
-async fn list_environments(State(state): State<AppState>, principal: Principal) -> ApiResult<Json<Vec<Environment>>> {
+async fn list_environments(
+    State(state): State<AppState>,
+    principal: Principal,
+) -> ApiResult<Json<Vec<Environment>>> {
     let mut tx = state.db.tenant(principal.org_id).await?;
-    let rows = sqlx::query_as("SELECT id, project_id, name, application, created_at FROM environments ORDER BY name, id")
-        .fetch_all(&mut *tx)
-        .await?;
+    let rows = sqlx::query_as(
+        "SELECT id, project_id, name, application, created_at FROM environments ORDER BY name, id",
+    )
+    .fetch_all(&mut *tx)
+    .await?;
     Ok(Json(rows))
 }
 
@@ -226,10 +240,12 @@ async fn create_environment(
     let mut tx = state.db.tenant(principal.org_id).await?;
     let id = insert_environment(&mut tx, principal.org_id, body.project_id, &name, &body.application).await?;
     principal.audit(&mut tx, "environment.created", ("environment", id), json!({ "name": name })).await?;
-    let row = sqlx::query_as("SELECT id, project_id, name, application, created_at FROM environments WHERE id = $1")
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let row = sqlx::query_as(
+        "SELECT id, project_id, name, application, created_at FROM environments WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_one(&mut *tx)
+    .await?;
     tx.commit().await?;
     Ok((StatusCode::CREATED, Json(row)))
 }
@@ -337,7 +353,9 @@ async fn create_api_key(
     .bind(Utc::now() + chrono::Duration::days(body.expires_in_days))
     .execute(&mut *tx)
     .await?;
-    principal.audit(&mut tx, "api_key.created", ("api_key", id), json!({ "name": name, "role": role })).await?;
+    principal
+        .audit(&mut tx, "api_key.created", ("api_key", id), json!({ "name": name, "role": role }))
+        .await?;
     tx.commit().await?;
     Ok((StatusCode::CREATED, Json(CreatedApiKey { id, token })))
 }

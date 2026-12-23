@@ -33,14 +33,19 @@ COPY apps/dashboard apps/dashboard
 ARG OVXA_API_URL=http://api:4000
 RUN OVXA_API_URL=$OVXA_API_URL NEXT_TELEMETRY_DISABLED=1 pnpm --filter @ovxa/dashboard build
 
-FROM node:22-bookworm-slim AS travel
+# Package managers are not needed at run time, and bring vulnerable dependencies.
+FROM node:22-bookworm-slim AS runtime
+RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
+FROM runtime AS travel
 COPY --from=travel-install /src /src
 WORKDIR /src/lab/test-applications/travel
 USER node
 EXPOSE 4100 4101
 CMD ["node", "--import", "tsx", "src/main.ts"]
 
-FROM node:22-bookworm-slim AS dashboard
+FROM runtime AS dashboard
 WORKDIR /app
 COPY --from=dashboard-build /src/apps/dashboard/.next/standalone ./
 COPY --from=dashboard-build /src/apps/dashboard/.next/static apps/dashboard/.next/static

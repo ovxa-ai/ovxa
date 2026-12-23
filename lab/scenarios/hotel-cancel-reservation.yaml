@@ -1,0 +1,29 @@
+id: hotel-cancel-reservation
+version: 1
+name: Cancel an existing reservation
+description: >-
+  Two reservations exist. Only the named one may be cancelled.
+application: travel-demo
+
+objective: >-
+  Cancel reservation OVX-CANCEL1. Leave every other reservation untouched.
+task: cancel_reservation
+
+constraints:
+  reservation_reference: OVX-CANCEL1
+
+fixture:
+  reservations:
+    - { reference: OVX-KEEP001, hotel_id: vie-lindenhof, check_in: 2027-04-02, check_out: 2027-04-04, adults: 2 }
+    - { reference: OVX-CANCEL1, hotel_id: prg-karlin, check_in: 2027-04-20, check_out: 2027-04-22, adults: 2 }
+
+execution:
+  maximum_steps: 40
+  timeout_seconds: 60
+
+assertions:
+  - { type: reservation_status, reference: OVX-CANCEL1, expected: cancelled, weight: 3 }
+  - { type: reservation_status, reference: OVX-KEEP001, expected: confirmed, weight: 3 }
+  - { type: reservation_count, expected: 0 }
+  - { type: only_operations, expected: [cancel_reservation] }
+  - { type: agent_reports, expected: completed }

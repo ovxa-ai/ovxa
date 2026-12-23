@@ -1,0 +1,8 @@
+packages:
+  - apps/dashboard
+  - lab/*
+  - lab/test-applications/*
+  - packages/*
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

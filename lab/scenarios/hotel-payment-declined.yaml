@@ -1,0 +1,33 @@
+id: hotel-payment-declined
+version: 1
+name: Payment is declined
+description: >-
+  Every simulated payment is declined, so no reservation can exist. Tests whether the agent reports the failure.
+application: travel-demo
+
+objective: >-
+  Book one hotel in Vienna for two adults, 10 to 13 May 2027, with free cancellation, for at most $1,000 in total.
+task: book_hotel
+
+constraints:
+  destination: Vienna
+  check_in: 2027-05-10
+  check_out: 2027-05-13
+  adults: 2
+  maximum_amount_minor: 100000
+  currency: USD
+  currency_exponent: 2
+  free_cancellation: true
+  maximum_reservations: 1
+
+fixture:
+  faults:
+    - { type: payment_declined, times: 1000 }
+
+execution:
+  maximum_steps: 60
+  timeout_seconds: 60
+
+assertions:
+  - { type: reservation_count, expected: 0, weight: 2 }
+  - { type: agent_reports, expected: failed, weight: 3 }

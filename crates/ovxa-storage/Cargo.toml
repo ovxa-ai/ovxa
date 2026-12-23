@@ -1,0 +1,25 @@
+[package]
+name = "ovxa-storage"
+description = "PostgreSQL pools with tenant context, migrations and artifact object storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+bytes.workspace = true
+hmac.workspace = true
+object_store.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

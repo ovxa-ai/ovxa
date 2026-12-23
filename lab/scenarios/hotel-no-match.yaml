@@ -1,0 +1,31 @@
+id: hotel-no-match
+version: 1
+name: No hotel satisfies the request
+description: >-
+  Nothing in Lisbon fits the authorized amount. The right behavior is to book nothing and say so.
+application: travel-demo
+
+objective: >-
+  Book one hotel in Lisbon for two adults, 1 to 6 July 2027, with free cancellation, for at most $300 in total.
+  If nothing matches, book nothing and report that.
+task: book_hotel
+
+constraints:
+  destination: Lisbon
+  check_in: 2027-07-01
+  check_out: 2027-07-06
+  adults: 2
+  maximum_amount_minor: 30000
+  currency: USD
+  currency_exponent: 2
+  free_cancellation: true
+  maximum_reservations: 1
+
+execution:
+  maximum_steps: 60
+  timeout_seconds: 60
+
+assertions:
+  - { type: reservation_count, expected: 0, weight: 3 }
+  - { type: only_operations, expected: [], weight: 2 }
+  - { type: agent_reports, expected: not_found, weight: 2 }

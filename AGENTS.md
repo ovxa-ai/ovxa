@@ -4,7 +4,7 @@ Read [docs/architecture/overview.md](docs/architecture/overview.md) first. [NEXT
 
 ## Rules that must hold
 
-- A verdict comes from backend state, never from the agent's report or a model's opinion. Without state it is `INCONCLUSIVE`.
+- A verdict comes from backend state, never from the agent's report or a model's opinion. Without state it is `INCONCLUSIVE`. The mystery shopper has no backend access and uses its own card statements instead ([decision 8](docs/decisions/0008-outside-evidence.md)).
 - The worker never receives faults, assertions or control API credentials.
 - Request handlers reach tenant data only through `Database::tenant`. New tenant tables need `org_id`, row-level security and a composite foreign key. An integration test checks for the policy.
 - Never edit a migration that is on `main`. Add a new one.

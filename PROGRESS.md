@@ -29,6 +29,18 @@ Last updated 2026-12-23. "Verified" names what was actually run. CI repeats all 
 
 `make demo`, one repetition, Chromium: Reference Traveler 1.0.0 passed 12 of 12, Reference Traveler 0.9.0 passed 8 of 12, Form Filler 0.1.0 passed 1 of 12. The failures cover budget exceeded, duplicate booking, time limit, broken constraint, unauthorized action and false success claims. The defects are deliberate, so these numbers show that the lab detects them, not how good any real agent is.
 
+## Mystery shopper
+
+| Id  | Task                                                                        | Status | Where                                 | Verified by                                                                     |
+| --- | --------------------------------------------------------------------------- | ------ | ------------------------------------- | ------------------------------------------------------------------------------- |
+| M1  | Simulated shop with a rule-based service agent and seven switchable defects | Done   | `lab/test-applications/shop`          | Unit tests                                                                      |
+| M2  | Shopper: reads rules, buys, talks, waits, checks card statements            | Done   | `lab/mystery-shopper`                 | Unit tests; browser tests find each defect alone and nothing in a correct agent |
+| M3  | Report in Hebrew                                                            | Done   | `lab/mystery-shopper/src/report.html` | Looked at by hand, wide in light and narrow in dark                             |
+
+`make mystery-shopper` held 214 conversations in Chromium with six defects switched on, and 80 broke the policy. The same plan against the correct agent had 0 failures. The agent is not a language model.
+
+Not verified: any real site or real agent. The way to buy and chat, the patterns that read the rules, and the patterns that recognize an announced refund are written for the simulated shop.
+
 ## Not verified
 
 - macOS and Windows hosts, and ARM processors.

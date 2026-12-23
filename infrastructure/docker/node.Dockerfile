@@ -9,6 +9,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/api-client/package.json packages/api-client/
 COPY lab/agent-adapters/package.json lab/agent-adapters/
 COPY lab/browser-runner/package.json lab/browser-runner/
+COPY lab/mystery-shopper/package.json lab/mystery-shopper/
+COPY lab/test-applications/shop/package.json lab/test-applications/shop/
 COPY lab/test-applications/travel/package.json lab/test-applications/travel/
 COPY apps/dashboard/package.json apps/dashboard/
 

@@ -79,6 +79,7 @@ jobs:
       - run: make demo
       - run: pnpm exec playwright install --with-deps chromium
       - run: make test-e2e
+      - run: make test-mystery-shopper
       - if: failure()
         run: docker compose logs --no-color --tail 300
       - if: failure()

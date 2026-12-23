@@ -6,7 +6,7 @@ PORT = $(shell sed -n 's/^OVXA_DASHBOARD_PORT=//p' .env 2>/dev/null)
 TEST_DB_PORT = $(or $(shell sed -n 's/^OVXA_TEST_DB_PORT=//p' .env 2>/dev/null),55433)
 TEST_DB := postgres://postgres:postgres@localhost:$(TEST_DB_PORT)
 
-.PHONY: help setup dev stop restart migrate seed reset-local test test-integration test-e2e lint format build check doctor demo logs api-client
+.PHONY: help setup dev stop restart migrate seed reset-local test test-integration test-e2e test-mystery-shopper mystery-shopper lint format build check doctor demo logs api-client
 
 help: ## Show this list
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t 20
@@ -44,6 +44,9 @@ reset-local: ## Delete all local data and start again. Asks first; YES=1 skips t
 demo: ## Run a real browser experiment. REPETITIONS=n for more sessions
 	@$(COMPOSE) run --rm demo
 
+mystery-shopper: ## Test the simulated shop's service agent from outside and write mystery-report/report.html
+	@pnpm --filter @ovxa/mystery-shopper demo
+
 logs: ## Follow logs. SERVICE=api for one service
 	@$(COMPOSE) logs --follow --tail 200 $(SERVICE)
 
@@ -63,6 +66,9 @@ test-integration: ## API, scheduler, isolation and travel app tests on a disposa
 
 test-e2e: ## Dashboard tests in a browser. Needs make dev
 	OVXA_DASHBOARD_URL=http://localhost:$(PORT) OVXA_DEMO_PASSWORD=$$(sed -n 's/^OVXA_DEMO_PASSWORD=//p' .env) pnpm test:e2e
+
+test-mystery-shopper: ## Check that the shopper finds every planted defect. Needs Chromium, no services
+	OVXA_BROWSER_TESTS=1 pnpm exec vitest run lab/mystery-shopper
 
 lint: ## rustfmt, clippy, ESLint and Prettier
 	cargo fmt --check

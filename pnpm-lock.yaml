@@ -135,6 +135,34 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  lab/mystery-shopper:
+    dependencies:
+      '@ovxa/shop-demo':
+        specifier: workspace:*
+        version: link:../test-applications/shop
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
+      tsx:
+        specifier: 4.23.16
+        version: 4.23.16
+    devDependencies:
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  lab/test-applications/shop:
+    devDependencies:
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   lab/test-applications/travel:
     dependencies:
       pg:

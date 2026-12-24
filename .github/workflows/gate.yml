@@ -1,0 +1,44 @@
+name: gate
+
+on:
+  push:
+    branches: [main]
+    paths: ["gate/**", ".github/workflows/gate.yml"]
+  pull_request:
+    paths: ["gate/**", ".github/workflows/gate.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: gate/go.mod
+          cache-dependency-path: gate/go.sum
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go test ./internal/gate -run xxx -fuzz FuzzPlainPath -fuzztime 20s
+      - run: go test ./internal/gate -run xxx -fuzz FuzzTokensAndProofs -fuzztime 20s
+      - run: CGO_ENABLED=0 go build -trimpath ./cmd/ovxa-gate
+      - name: Build the container and check that it starts
+        run: |
+          docker build -t ovxa-gate .
+          mkdir -m 755 "$RUNNER_TEMP/tls"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=erp.test -addext subjectAltName=DNS:erp.test \
+            -keyout "$RUNNER_TEMP/tls/k.pem" -out "$RUNNER_TEMP/tls/c.pem"
+          chmod 644 "$RUNNER_TEMP/tls/k.pem"
+          docker run -d --name gate -p 9443:443 -v "$RUNNER_TEMP/tls:/tls:ro" ovxa-gate \
+            run -data /data -site erp.test -to http://127.0.0.1:1 -cert /tls/c.pem -key /tls/k.pem
+          sleep 2
+          docker logs gate
+          # Nothing is behind the door here, and a new door is still learning.
+          curl -s --cacert "$RUNNER_TEMP/tls/c.pem" --resolve erp.test:9443:127.0.0.1 https://erp.test:9443/ | grep 'not answering'

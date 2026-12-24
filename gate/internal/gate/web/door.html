@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Closed</title>
+<link rel="stylesheet" href="/.ovxa/door.css">
+<script type="module" src="/.ovxa/door.js"></script>
+</head>
+<body>
+<main id="wait" aria-live="polite"><div class="spin" role="img" aria-label="…"></div></main>
+<main id="door" hidden>
+  <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><rect x="11" y="4" width="26" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="31" cy="25" r="2" fill="currentColor"/></svg>
+  <h1 data-t="title"></h1>
+  <p data-t="text"></p>
+  <p id="msg" role="status" hidden></p>
+  <form id="code">
+    <label for="c" data-t="codeLabel"></label>
+    <div class="row"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="XXXX-XXXX-XXXX" maxlength="20" required><button data-t="codeGo"></button></div>
+  </form>
+  <details>
+    <summary data-t="askTitle"></summary>
+    <form id="ask">
+      <label for="n" data-t="askLabel"></label>
+      <div class="row"><input id="n" autocomplete="name" maxlength="60" required><button data-t="askGo"></button></div>
+    </form>
+  </details>
+</main>
+<main id="asked" hidden>
+  <h1 data-t="askedTitle"></h1>
+  <p data-t="askedText"></p>
+  <p class="match" id="match" dir="ltr"></p>
+</main>
+<noscript><main><p>This page needs JavaScript. · העמוד הזה צריך JavaScript.</p></main></noscript>
+</body>
+</html>
